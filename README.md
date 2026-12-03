@@ -129,7 +129,7 @@ scores (Total Blocking Time especially) are not representative.
 
 **Views**
 
-The sidebar holds four views, then one entry per category:
+The sidebar holds five views, then one entry per category:
 
 - **Today** — what you planned for today. Late work is deliberately *not* piled
   up here: it stays in All Tasks under the day that made it late, and in the
@@ -137,6 +137,11 @@ The sidebar holds four views, then one entry per category:
 - **All Tasks** — every task grouped by day, newest day first, back through today
   and the earlier days (*Yesterday* and before), then *Unscheduled*. The
   **Completed** group at the end previews only the 10 most recent completions.
+- **Magic Task** — one open task **drawn at random**, so you can start without
+  deciding first. Narrow the draw by category, or by whether it may return a
+  whole task or one of its subtasks; *Pick another* re-rolls, and *Mark complete*
+  awards the task and draws the next one (see
+  **[docs/magic-task.md](docs/magic-task.md)**).
 - **Completed** — the whole history, newest first, **paged** 20 per page
 - **Habits** — the repeating work, with its month grid and 30-day trend
 - **Category views** — overdue / today / future days / unscheduled for one category

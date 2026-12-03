@@ -74,6 +74,7 @@ misconfigured part makes *later* steps fail in confusing ways.
 - **Part 2 — [Letting people sign in](auth-setup.md)**: Supabase Auth, email and Google
 - **Optional — [Notifications](notifications.md)**: one generic daily Web Push reminder, VAPID keys, and what Vercel's UTC cron can and cannot promise
 - **Optional — [Publishing to Google](seo.md)**: the Search Console verification tag, `robots.txt`, the one-URL sitemap and the social card
+- **How it works — [Magic Task](magic-task.md)**: what goes into the random draw at `/magic`, how a task is picked, and why the first draw happens on the server
 - **When something breaks — [Troubleshooting](troubleshooting.md)**
 
 ### Engineering analysis (plans, not yet built)
