@@ -96,6 +96,9 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
       case "go-tasks":
         router.push("/tasks");
         break;
+      case "go-magic":
+        router.push("/magic");
+        break;
       case "go-completed":
         router.push("/completed");
         break;

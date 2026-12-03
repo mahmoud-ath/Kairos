@@ -18,6 +18,7 @@
 export type ShortcutId =
   | "go-today"
   | "go-tasks"
+  | "go-magic"
   | "go-completed"
   | "go-habits"
   | "go-statistics"
@@ -47,6 +48,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // press, so navigation is immediate.
   { id: "go-today", keys: ["shift", "t"], label: "Today", group: "Go to" },
   { id: "go-tasks", keys: ["shift", "a"], label: "All Tasks", group: "Go to" },
+  { id: "go-magic", keys: ["shift", "m"], label: "Magic Task", group: "Go to" },
   { id: "go-completed", keys: ["shift", "c"], label: "Completed", group: "Go to" },
   { id: "go-habits", keys: ["shift", "h"], label: "Habits", group: "Go to" },
   { id: "go-statistics", keys: ["shift", "s"], label: "Statistics", group: "Go to" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheckBig, ListTodo, CalendarDays, Repeat } from "lucide-react";
+import { CircleCheckBig, ListTodo, CalendarDays, Repeat, Sparkles } from "lucide-react";
 
 import type { ViewCounts } from "@/lib/views";
 
@@ -8,7 +8,12 @@ export type NavItem = {
   href: string;
   label: string;
   icon: typeof ListTodo;
-  countKey: Exclude<keyof ViewCounts, "byCategory">;
+  /**
+   * Which counter to show at the end of the row. Omitted where a number would be
+   * noise rather than information — Magic Task draws from the same pool as All
+   * Tasks, so its badge would only repeat that count.
+   */
+  countKey?: Exclude<keyof ViewCounts, "byCategory">;
 };
 
 /**
@@ -24,6 +29,9 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/today", label: "Today", icon: CalendarDays, countKey: "today" },
   { href: "/tasks", label: "All Tasks", icon: ListTodo, countKey: "all" },
+  // Not a list of work but a way to stop choosing: it draws one open task from
+  // the same pool All Tasks counts, so it carries no badge of its own.
+  { href: "/magic", label: "Magic Task", icon: Sparkles },
   { href: "/completed", label: "Completed", icon: CircleCheckBig, countKey: "completed" },
   { href: "/habits", label: "Habits", icon: Repeat, countKey: "habits" },
 ];

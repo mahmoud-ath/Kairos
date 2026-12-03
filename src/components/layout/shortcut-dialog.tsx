@@ -10,6 +10,7 @@ import {
   Repeat,
   Search,
   Settings,
+  Sparkles,
   SunMoon,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ import { groupedShortcuts, keysLabel, type ShortcutId } from "@/lib/shortcuts";
 const ICONS: Record<ShortcutId, typeof Search> = {
   "go-today": CalendarDays,
   "go-tasks": ListTodo,
+  "go-magic": Sparkles,
   "go-completed": CircleCheckBig,
   "go-habits": Repeat,
   "go-statistics": ChartNoAxesColumn,

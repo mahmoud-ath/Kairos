@@ -33,6 +33,7 @@ export default function robots(): MetadataRoute.Robots {
           // Private workspace views.
           "/today",
           "/tasks",
+          "/magic",
           "/completed",
           "/categories",
           "/statistics",

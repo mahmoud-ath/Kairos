@@ -234,7 +234,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
-          const count = counts[item.countKey];
+          const count = item.countKey ? counts[item.countKey] : 0;
           return (
             <Link
               key={item.href}
