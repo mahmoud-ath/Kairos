@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { HabitDialog } from "@/components/habits/habit-dialog";
 import { HabitMonthGrid } from "@/components/habits/habit-month-grid";
 import { HabitTrend } from "@/components/habits/habit-trend";
+import { LinkifiedText } from "@/components/linkified-text";
 import { CategoryGlyph } from "@/components/taxonomy/category-glyph";
 import {
   AlertDialog,
@@ -346,7 +347,9 @@ function HabitCard({
             {` · since ${habit.startDate}`}
           </p>
           {habit.notes ? (
-            <p className="line-clamp-2 text-xs text-muted-foreground">{habit.notes}</p>
+            <p className="line-clamp-2 break-words text-xs text-muted-foreground">
+              <LinkifiedText text={habit.notes} stopPropagation />
+            </p>
           ) : null}
         </div>
 

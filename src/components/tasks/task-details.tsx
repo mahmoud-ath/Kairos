@@ -45,6 +45,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CategorySelect, DateField } from "@/components/tasks/selects";
 import { NOTES_MAX_LENGTH, TITLE_MAX_LENGTH } from "@/lib/constants";
 import { formatTimestamp } from "@/lib/dates";
+import { parseLinks } from "@/lib/linkify";
 import type { CategoryDTO, TaskDTO } from "@/types/kairos";
 
 const TOP_LEVEL = "__top__";
@@ -126,6 +127,10 @@ export function TaskDetailsPanel({
 
   const done = task.status === "DONE";
   const doneSubtasks = task.subtasks.filter((subtask) => subtask.status === "DONE").length;
+  // URLs typed into the description are offered as clickable links while editing.
+  const noteLinks = parseLinks(notes).flatMap((segment) =>
+    segment.kind === "link" ? [segment] : [],
+  );
 
   function commitTitle() {
     const next = title.trim();
@@ -215,6 +220,21 @@ export function TaskDetailsPanel({
               onBlur={commitNotes}
               className="min-h-28 text-sm"
             />
+            {noteLinks.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {noteLinks.map((link, index) => (
+                  <a
+                    key={`${link.href}-${index}`}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="max-w-full truncate rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-primary underline-offset-2 hover:underline"
+                  >
+                    {link.text}
+                  </a>
+                ))}
+              </div>
+            ) : null}
             <p className="text-xs text-muted-foreground">Saved when you click away.</p>
           </div>
 

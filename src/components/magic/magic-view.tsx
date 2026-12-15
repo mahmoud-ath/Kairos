@@ -7,6 +7,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { useAppData } from "@/components/app-data";
+import { LinkifiedText } from "@/components/linkified-text";
 import { celebrateCompletion } from "@/components/tasks/celebration";
 import { DateChip, SubtaskProgressLabel } from "@/components/tasks/task-bits";
 import { CategoryGlyph } from "@/components/taxonomy/category-glyph";
@@ -272,8 +273,8 @@ export function MagicView({
           </div>
 
           {pick.notes ? (
-            <p className="mt-3 line-clamp-3 whitespace-pre-line rounded-md bg-background/60 p-3 text-sm text-muted-foreground">
-              {pick.notes}
+            <p className="mt-3 line-clamp-3 break-words whitespace-pre-line rounded-md bg-background/60 p-3 text-sm text-muted-foreground">
+              <LinkifiedText text={pick.notes} />
             </p>
           ) : null}
 

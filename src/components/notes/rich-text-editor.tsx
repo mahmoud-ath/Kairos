@@ -19,6 +19,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { LinkifiedText } from "@/components/linkified-text";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -43,7 +44,7 @@ import { cn } from "@/lib/utils";
 
 function renderNode(node: NoteNode, key: number): ReactNode {
   if (node.kind === "text") {
-    return <Fragment key={key}>{node.text}</Fragment>;
+    return <LinkifiedText key={key} text={node.text} stopPropagation />;
   }
 
   const children = node.children.map((child, index) => renderNode(child, index));

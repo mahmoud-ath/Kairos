@@ -1259,6 +1259,14 @@ formatting) using `execCommand`; paste/drop insert plain text; the Zod boundary
 and the backup importer sanitise again, and the card renders the parsed tree as
 React nodes (never raw HTML). Legacy plain-text notes keep their line breaks.
 
+**Links in descriptions.** Task, habit and note descriptions auto-detect URLs
+(`http://`, `https://`, `www.`) with `parseLinks` in `src/lib/linkify.ts` and
+render them as clickable external links through `LinkifiedText` (task rows,
+Magic Task card, habit cards, note cards, and detected-link chips in the task
+details editor). Only http(s) links are produced, trailing punctuation and
+unbalanced brackets stay outside the link, and a URL cut off by the note preview
+ellipsis is left as text rather than linked to a broken address.
+
 **The board is a dynamic masonry grid** (`columns-1 / sm:2 / lg:3 / xl:4`): the
 column count — and so the card width — follows the screen size, while each
 card's height scales with its content up to a preview budget

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { LinkifiedText } from "@/components/linkified-text";
 import { DateChip, NotesButton, SubtaskProgressLabel } from "@/components/tasks/task-bits";
 import { CategoryGlyph } from "@/components/taxonomy/category-glyph";
 import { Button } from "@/components/ui/button";
@@ -512,7 +513,9 @@ export function TaskRow({
           </div>
 
           {task.notes ? (
-            <p className="line-clamp-2 text-xs text-muted-foreground">{task.notes}</p>
+            <p className="line-clamp-2 break-words text-xs text-muted-foreground">
+              <LinkifiedText text={task.notes} stopPropagation />
+            </p>
           ) : null}
         </div>
 
