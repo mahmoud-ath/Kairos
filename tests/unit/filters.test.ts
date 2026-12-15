@@ -21,6 +21,7 @@ function task(overrides: Partial<TaskDTO> & { id: string }): TaskDTO {
     scheduledDate: null,
     dueDate: null,
     position: 0,
+    pinned: false,
     createdAt: "2026-10-01T08:00:00.000Z",
     updatedAt: "2026-10-01T08:00:00.000Z",
     completedAt: null,

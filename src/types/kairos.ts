@@ -32,6 +32,8 @@ export type TaskDTO = {
   scheduledDate: string | null;
   dueDate: string | null;
   position: number;
+  /** Pinned tasks lead every view they belong to (see `buildSections`). */
+  pinned: boolean;
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;

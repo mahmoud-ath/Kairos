@@ -292,6 +292,7 @@ export function TaskWorkspace({
     if (patch.scheduledDate !== undefined) input.scheduledDate = patch.scheduledDate;
     if (patch.dueDate !== undefined) input.dueDate = patch.dueDate;
     if (patch.status !== undefined) input.status = patch.status;
+    if (patch.pinned !== undefined) input.pinned = patch.pinned;
 
     mutate({ type: "patch", id: taskId, patch }, () => updateTaskAction(input));
   }
@@ -429,6 +430,7 @@ export function TaskWorkspace({
       scheduledDate: scheduledDate !== undefined ? scheduledDate : parent.scheduledDate,
       dueDate: null,
       position: nextPositionFor(optimisticTasks),
+      pinned: false,
       createdAt: now,
       updatedAt: now,
       completedAt: subtask.completedAt,
@@ -480,6 +482,7 @@ export function TaskWorkspace({
       scheduledDate: snapshot.scheduledDate,
       dueDate: snapshot.dueDate,
       position: snapshot.position,
+      pinned: snapshot.pinned,
       subtasks: snapshot.subtasks.map((subtask) => ({
         id: subtask.id,
         title: subtask.title,
@@ -521,6 +524,7 @@ export function TaskWorkspace({
       scheduledDate: values.scheduledDate,
       dueDate: null,
       position: nextPositionFor(optimisticTasks),
+      pinned: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       completedAt: null,
@@ -561,6 +565,9 @@ export function TaskWorkspace({
       // Habit instances can only be ticked off in place: they are never dragged
       // and never accept a drop, so they keep their habit's configuration.
       if (active.task.habitId) return "invalid";
+      // A pinned task's place is the Pinned section: pin or unpin it instead.
+      if (active.task.pinned) return "invalid";
+      if (overId === `${SECTION_PREFIX}pinned`) return "invalid";
 
       if (overId.startsWith(CATEGORY_PREFIX)) {
         return active.parentId ? "invalid" : "category";
@@ -580,7 +587,8 @@ export function TaskWorkspace({
 
       if (over && over.task.id !== activeId) {
         if (deltaX >= NEST_DELTA) return "nest";
-        return over.parentId ? "invalid" : "reorder";
+        // Dropping into the Pinned group would imply pinning without asking.
+        return over.parentId || over.task.pinned ? "invalid" : "reorder";
       }
 
       return overId.startsWith(SECTION_PREFIX) ? "reorder" : "invalid";
@@ -622,6 +630,7 @@ export function TaskWorkspace({
     const activeItem = findDragItem(optimisticTasks, activeId);
     if (!activeItem) return;
     if (activeItem.task.habitId) return;
+    if (activeItem.task.pinned) return;
     const overItem = findDragItem(optimisticTasks, overId);
     if (overItem?.task.habitId) return;
     const intent: DragIntent =
@@ -688,7 +697,13 @@ export function TaskWorkspace({
       : overId.startsWith(SECTION_PREFIX)
         ? sectionByKey(sections, overId.slice(SECTION_PREFIX.length))
         : null;
-    if (!targetSection || targetSection.kind === "completed") return;
+    if (
+      !targetSection ||
+      targetSection.kind === "completed" ||
+      targetSection.kind === "pinned"
+    ) {
+      return;
+    }
     if (overItem?.parentId) return;
 
     const targetIds = targetSection.tasks.map((task) => task.id);
@@ -729,6 +744,7 @@ export function TaskWorkspace({
     onMove: handleMove,
     onSchedule: handleSchedule,
     onMoveToCategory: handleMoveToCategory,
+    onTogglePin: (task: TaskDTO) => handlePatchTask(task.id, { pinned: !task.pinned }),
     onAddSubtask: handleAddSubtask,
     onToggleSubtask: handleToggleSubtask,
     onRenameSubtask: handleRenameSubtask,

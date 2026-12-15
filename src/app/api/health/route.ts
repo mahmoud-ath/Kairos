@@ -36,7 +36,9 @@ const SETTINGS_SCHEMA_PROBE = {
  * which is the whole reason these probes select rows instead of counting them.
  */
 const HABIT_SCHEMA_PROBE = {
-  task: { id: true, habitId: true, habitDate: true },
+  // `pinned` joined the list with the Notes round: `listTasks` selects every
+  // column, so a missing pin column breaks every task page like a habit one.
+  task: { id: true, habitId: true, habitDate: true, pinned: true },
   habit: { id: true, days: true, startDate: true, paused: true },
 } as const;
 

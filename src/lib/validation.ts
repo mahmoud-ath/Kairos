@@ -136,6 +136,7 @@ export const updateTaskInputSchema = z
     scheduledDate: optionalDateOnlySchema.optional(),
     dueDate: optionalDateOnlySchema.optional(),
     status: taskStatusSchema.optional(),
+    pinned: z.boolean().optional(),
   })
   .refine((value) => Object.keys(value).length > 1, "Nothing to update.");
 
@@ -158,6 +159,7 @@ export const restoreTaskSchema = z.object({
   scheduledDate: optionalDateOnlySchema.optional(),
   dueDate: optionalDateOnlySchema.optional(),
   position: z.number().int().optional(),
+  pinned: z.boolean().optional(),
   subtasks: z
     .array(
       z.object({

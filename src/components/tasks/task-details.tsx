@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, CornerDownRight, Plus, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  CornerDownRight,
+  Pin,
+  Plus,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -413,6 +422,17 @@ export function TaskDetailsPanel({
                   Complete task
                 </>
               )}
+            </Button>
+            <Button
+              variant="outline"
+              aria-pressed={task.pinned}
+              onClick={() => {
+                void callbacks.onPatch(task.id, { pinned: !task.pinned });
+              }}
+              className="justify-start"
+            >
+              <Pin className={`mr-2 h-4 w-4 ${task.pinned ? "fill-current text-primary" : ""}`} />
+              {task.pinned ? "Unpin task" : "Pin task"}
             </Button>
             <Button
               variant="ghost"

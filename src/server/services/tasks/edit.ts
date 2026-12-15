@@ -50,6 +50,11 @@ export async function updateTask(
         : null;
       changed.push("scheduledDate");
     }
+    if (values.pinned !== undefined) {
+      if (isSubtask) throw new ServiceError("Subtasks cannot be pinned.");
+      data.pinned = values.pinned;
+      changed.push("pinned");
+    }
 
     // --- parent / category relationships ---------------------------------
     let newParentId = existing.parentId;

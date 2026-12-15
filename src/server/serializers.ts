@@ -30,6 +30,7 @@ export function serializeTask(task: TaskWithRelations): TaskDTO {
     scheduledDate: task.scheduledDate ? dateToDateOnly(task.scheduledDate) : null,
     dueDate: task.dueDate ? dateToDateOnly(task.dueDate) : null,
     position: task.position,
+    pinned: task.pinned,
     createdAt: task.createdAt.toISOString(),
     updatedAt: task.updatedAt.toISOString(),
     completedAt: task.completedAt ? task.completedAt.toISOString() : null,

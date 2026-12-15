@@ -13,6 +13,7 @@ import {
   GripVertical,
   MoreHorizontal,
   Pencil,
+  Pin,
   Plus,
   Repeat,
   Trash2,
@@ -48,6 +49,7 @@ export type RowCallbacks = {
   onMove: (taskId: string, direction: "up" | "down") => void;
   onSchedule: (taskId: string, scheduledDate: string | null) => void;
   onMoveToCategory: (taskId: string, categoryId: string | null) => void;
+  onTogglePin: (task: TaskDTO) => void;
   onAddSubtask: (parentId: string, title: string) => void;
   onToggleSubtask: (parentId: string, subtaskId: string, nextStatus: "TODO" | "DONE") => void;
   onRenameSubtask: (parentId: string, subtaskId: string, title: string) => void;
@@ -516,6 +518,25 @@ export function TaskRow({
 
         {isHabit ? null : (
         <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            aria-label={task.pinned ? `Unpin ${task.title}` : `Pin ${task.title}`}
+            aria-pressed={task.pinned}
+            title={task.pinned ? "Unpin task" : "Pin to the top"}
+            onClick={(event) => {
+              event.stopPropagation();
+              callbacks.onTogglePin(task);
+            }}
+            className={cn(
+              "grid h-6 w-6 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+              task.pinned
+                ? "text-primary"
+                : "opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100",
+            )}
+          >
+            <Pin className={cn("h-3.5 w-3.5", task.pinned && "fill-current")} />
+          </button>
+
           <NotesButton
             hasNotes={Boolean(task.notes)}
             ariaLabel={`Notes for ${task.title}`}
@@ -569,6 +590,10 @@ export function TaskRow({
               <DropdownMenuItem onSelect={() => setSubtaskMode("adding")}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add subtask
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => callbacks.onTogglePin(task)}>
+                <Pin className="mr-2 h-4 w-4" />
+                {task.pinned ? "Unpin task" : "Pin task"}
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />

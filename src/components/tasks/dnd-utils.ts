@@ -68,7 +68,8 @@ export function scheduledDateForSection(
     case "unscheduled":
       return null;
     default:
-      // Past groups and undated lists: reorder without changing dates.
+      // Past groups, the Pinned section and undated lists: reorder without
+      // changing dates.
       return undefined;
   }
 }

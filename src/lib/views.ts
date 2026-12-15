@@ -18,12 +18,15 @@ export type TaskLike = {
   scheduledDate: string | null;
   dueDate: string | null;
   position: number;
+  /** Pinned open tasks lead every view they belong to. */
+  pinned?: boolean;
   completedAt?: string | null;
   /** Set on a generated habit instance (see `isHabitTask`). */
   habitId?: string | null;
 };
 
 export type SectionKind =
+  | "pinned"
   | "past"
   | "today"
   | "upcoming"
@@ -235,6 +238,29 @@ function dateGroupedSections<T extends TaskLike>(
   return sections;
 }
 
+/** The leading group for pinned open work. */
+function pinnedSection<T extends TaskLike>(tasks: readonly T[]): TaskSection<T> {
+  return plainSection("pinned", "Pinned", "pinned", tasks);
+}
+
+/**
+ * Split open tasks into pinned lead items and everything else.
+ *
+ * Pinned tasks are not copied into their date group as well: each task stays in
+ * exactly one section, so views never list (or count) the same task twice.
+ */
+function splitPinned<T extends TaskLike>(
+  tasks: readonly T[],
+): { pinned: T[]; rest: T[] } {
+  const pinned: T[] = [];
+  const rest: T[] = [];
+  for (const task of tasks) {
+    if (task.pinned) pinned.push(task);
+    else rest.push(task);
+  }
+  return { pinned, rest };
+}
+
 /** Which completed tasks still belong to a given view. */
 function matchesDoneScope(scope: ViewScope, task: TaskLike, today: string): boolean {
   switch (scope.kind) {
@@ -290,17 +316,25 @@ export function buildSections<T extends TaskLike>({
         const anchor = taskAnchorDate(task);
         return anchor !== null && compareDateOnly(anchor, today) === 0;
       });
-      const sections: TaskSection<T>[] = [
-        plainSection("today", "Today", "today", dueToday, today),
-      ];
+      // A pinned task that belongs to today leads today's list; pinning never
+      // pulls a task into a view it is not already part of.
+      const { pinned, rest } = splitPinned(dueToday);
+      const sections: TaskSection<T>[] = [];
+      if (pinned.length > 0) sections.push(pinnedSection(pinned));
+      sections.push(plainSection("today", "Today", "today", rest, today));
       if (done.length > 0) sections.push(completedSection(done));
       return sections;
     }
 
     case "all": {
       // Every day that has work, latest first. Unscheduled and completed work
-      // close the list, because neither belongs to a day.
-      return dateGroupedSections(visible, done, today, previewCompleted);
+      // close the list, because neither belongs to a day. Pinned open tasks
+      // lead the list instead of sitting inside a day group.
+      const { pinned, rest } = splitPinned(visible);
+      const sections: TaskSection<T>[] = [];
+      if (pinned.length > 0) sections.push(pinnedSection(pinned));
+      sections.push(...dateGroupedSections(rest, done, today, previewCompleted));
+      return sections;
     }
 
     case "category": {
@@ -309,7 +343,11 @@ export function buildSections<T extends TaskLike>({
       // merged Overdue pile. Its Completed group is the whole history, paged by
       // the workspace, so a category never hides finished work.
       const scoped = visible.filter((task) => task.categoryId === scope.categoryId);
-      return dateGroupedSections(scoped, done, today, false);
+      const { pinned, rest } = splitPinned(scoped);
+      const sections: TaskSection<T>[] = [];
+      if (pinned.length > 0) sections.push(pinnedSection(pinned));
+      sections.push(...dateGroupedSections(rest, done, today, false));
+      return sections;
     }
   }
 }

@@ -433,3 +433,102 @@ describe("habit instances are quarantined to Today", () => {
     expect(isHabitTask(scheduledToday)).toBe(false);
   });
 });
+
+describe("pinned tasks", () => {
+  const pinnedToday = task({
+    id: "pinned-today",
+    scheduledDate: TODAY,
+    pinned: true,
+    position: 30,
+  });
+  const pinnedFuture = task({
+    id: "pinned-future",
+    scheduledDate: "2026-10-09",
+    pinned: true,
+    position: 31,
+  });
+  const pinnedUnscheduled = task({
+    id: "pinned-none",
+    categoryId: "cat-1",
+    pinned: true,
+    position: 32,
+  });
+  const completedPinned = task({
+    id: "done-pinned",
+    status: "DONE",
+    pinned: true,
+    scheduledDate: TODAY,
+    completedAt: "2026-10-04T09:00:00.000Z",
+    position: 33,
+  });
+  const tasks = [pinnedToday, pinnedFuture, pinnedUnscheduled, completedPinned, ...allTasks];
+
+  it("leads All Tasks in their own section instead of their day group", () => {
+    const sections = buildSections({
+      scope: { kind: "all" },
+      tasks,
+      today: TODAY,
+      includeCompleted: true,
+    });
+
+    expect(sections[0]).toMatchObject({ key: "pinned", title: "Pinned", kind: "pinned" });
+    expect(sections[0].tasks.map((t) => t.id)).toEqual([
+      "pinned-today",
+      "pinned-future",
+      "pinned-none",
+    ]);
+
+    // Each pinned task is listed once: not repeated in its date group or in
+    // Unscheduled, and completed pinned work belongs to Completed only.
+    const ids = sections.flatMap((section) => section.tasks.map((t) => t.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    const dateIds = sections
+      .filter((section) => section.kind !== "pinned" && section.kind !== "completed")
+      .flatMap((section) => section.tasks.map((t) => t.id));
+    expect(dateIds).not.toContain("pinned-today");
+    expect(dateIds).not.toContain("pinned-future");
+    expect(dateIds).not.toContain("pinned-none");
+    const completed = sections.find((section) => section.kind === "completed");
+    expect(completed?.tasks.map((t) => t.id)).toContain("done-pinned");
+  });
+
+  it("pins a task to the top of Today only when it belongs to Today", () => {
+    const sections = buildSections({
+      scope: { kind: "today" },
+      tasks,
+      today: TODAY,
+      includeCompleted: false,
+    });
+
+    expect(sections.map((section) => section.key)).toEqual(["pinned", "today"]);
+    expect(sections[0].tasks.map((t) => t.id)).toEqual(["pinned-today"]);
+    expect(sections[1].tasks.map((t) => t.id)).toEqual(["today"]);
+  });
+
+  it("keeps a category's pinned tasks in that category's Pinned section", () => {
+    const sections = buildSections({
+      scope: { kind: "category", categoryId: "cat-1" },
+      tasks,
+      today: TODAY,
+      includeCompleted: false,
+    });
+
+    expect(sections[0].key).toBe("pinned");
+    expect(sections[0].tasks.map((t) => t.id)).toEqual(["pinned-none"]);
+    const unscheduled = sections.find((section) => section.key === "unscheduled");
+    expect(unscheduled?.tasks.map((t) => t.id) ?? []).not.toContain("pinned-none");
+  });
+
+  it("still counts a pinned task once in every counter and scope", () => {
+    const scoped = selectScopedTasks({ kind: "all" }, tasks, TODAY);
+    const ids = scoped.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter((id) => id === "pinned-today")).toHaveLength(1);
+
+    const counts = buildViewCounts(tasks, TODAY);
+    // allTasks contributes 10 open regular tasks; pinning adds three more.
+    expect(counts.all).toBe(13);
+    // Today: "today" + pinned-today are the two open tasks on the day's list.
+    expect(counts.today).toBe(2);
+  });
+});

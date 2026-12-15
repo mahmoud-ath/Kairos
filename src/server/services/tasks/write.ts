@@ -86,6 +86,7 @@ export async function restoreTask(
     scheduledDate?: string | null;
     dueDate?: string | null;
     position?: number;
+    pinned?: boolean;
     subtasks?: Array<{
       id: string;
       title: string;
@@ -125,6 +126,7 @@ export async function restoreTask(
         scheduledDate: values.scheduledDate ? dateOnlyToDate(values.scheduledDate) : null,
         dueDate: values.dueDate ? dateOnlyToDate(values.dueDate) : null,
         position: values.position ?? 0,
+        pinned: values.pinned ?? false,
         completedAt: values.status === "DONE" ? new Date() : null,
       },
     });

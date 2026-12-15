@@ -36,6 +36,9 @@ model Task {
   scheduledDate DateTime?
   dueDate       DateTime?
   position      Int       @default(0)
+  // Pinned tasks lead every view they belong to, in their own "Pinned"
+  // section, instead of sitting in their scheduled day's group.
+  pinned        Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   completedAt   DateTime?
