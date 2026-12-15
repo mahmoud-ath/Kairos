@@ -39,6 +39,7 @@ export default function robots(): MetadataRoute.Robots {
           "/statistics",
           "/settings",
           "/habits",
+          "/notes",
         ],
       },
     ],

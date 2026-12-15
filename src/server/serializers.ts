@@ -3,9 +3,11 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 
 import { dateToDateOnly } from "@/lib/dates";
+import { isNoteColor } from "@/lib/notes";
 import type { TransferSubtask, TransferTask } from "@/lib/task-transfer";
 import type {
   CategoryDTO,
+  NoteDTO,
   SubtaskDTO,
   TaskDTO,
   TaskStatus,
@@ -36,6 +38,30 @@ export function serializeTask(task: TaskWithRelations): TaskDTO {
     completedAt: task.completedAt ? task.completedAt.toISOString() : null,
     habitId: task.habitId,
     subtasks: task.subtasks.map(serializeSubtask),
+  };
+}
+
+export function serializeNote(note: {
+  id: string;
+  title: string | null;
+  content: string;
+  color: string;
+  pinned: boolean;
+  position: number;
+  labels: string[];
+  createdAt: Date;
+  updatedAt: Date;
+}): NoteDTO {
+  return {
+    id: note.id,
+    title: note.title,
+    content: note.content,
+    color: isNoteColor(note.color) ? note.color : "default",
+    pinned: note.pinned,
+    position: note.position,
+    labels: note.labels,
+    createdAt: note.createdAt.toISOString(),
+    updatedAt: note.updatedAt.toISOString(),
   };
 }
 

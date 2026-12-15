@@ -105,6 +105,9 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
       case "go-habits":
         router.push("/habits");
         break;
+      case "go-notes":
+        router.push("/notes");
+        break;
       case "go-statistics":
         router.push("/statistics");
         break;

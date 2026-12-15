@@ -11,6 +11,7 @@ import {
   Search,
   Settings,
   Sparkles,
+  SquarePen,
   SunMoon,
 } from "lucide-react";
 
@@ -29,6 +30,7 @@ const ICONS: Record<ShortcutId, typeof Search> = {
   "go-magic": Sparkles,
   "go-completed": CircleCheckBig,
   "go-habits": Repeat,
+  "go-notes": SquarePen,
   "go-statistics": ChartNoAxesColumn,
   "go-settings": Settings,
   search: Search,

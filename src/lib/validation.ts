@@ -13,9 +13,15 @@ import { isCategoryIconName } from "@/lib/category-icons";
 import {
   NAME_MAX_LENGTH,
   NICKNAME_MAX_LENGTH,
+  NOTE_CONTENT_MAX_LENGTH,
+  NOTE_LABEL_LIMIT,
+  NOTE_LABEL_MAX_LENGTH,
+  NOTE_TITLE_MAX_LENGTH,
   NOTES_MAX_LENGTH,
   TITLE_MAX_LENGTH,
 } from "@/lib/constants";
+import { isEmptyNoteContent, sanitizeNoteHtml } from "@/lib/note-format";
+import { addNoteLabels, isNoteColor, normalizeNoteLabel } from "@/lib/notes";
 import { DATE_ONLY_PATTERN, isValidDateOnly, isValidTimeZone } from "@/lib/dates";
 import {
   isKnownPushService,
@@ -316,6 +322,90 @@ export const setHabitDaySchema = z.object({
   date: dateOnlySchema,
   done: z.boolean(),
 });
+
+/* -------------------------------------------------------------------------- */
+/* Notes                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export const noteColorSchema = z.string().refine(isNoteColor, "Unknown note color.");
+
+/** `""` and `null` both mean "no title". */
+export const noteTitleSchema = z
+  .union([
+    z
+      .string()
+      .trim()
+      .max(
+        NOTE_TITLE_MAX_LENGTH,
+        `Note titles are limited to ${NOTE_TITLE_MAX_LENGTH} characters.`,
+      ),
+    z.null(),
+  ])
+  .transform((value) => (value && value.length > 0 ? value : null));
+
+export const noteContentSchema = z
+  .string()
+  .max(
+    NOTE_CONTENT_MAX_LENGTH,
+    `Notes are limited to ${NOTE_CONTENT_MAX_LENGTH} characters.`,
+  )
+  .transform((value) => sanitizeNoteHtml(value).trim());
+
+/** Labels are free-form, trimmed, case-insensitively deduplicated and capped. */
+export const noteLabelsSchema = z
+  .array(
+    z
+      .string()
+      .trim()
+      .min(1, "Labels cannot be empty.")
+      .max(
+        NOTE_LABEL_MAX_LENGTH,
+        `Labels are limited to ${NOTE_LABEL_MAX_LENGTH} characters.`,
+      ),
+  )
+  .max(NOTE_LABEL_LIMIT, `A note can have at most ${NOTE_LABEL_LIMIT} labels.`)
+  .transform((labels) => addNoteLabels([], labels.map(normalizeNoteLabel)));
+
+export const createNoteSchema = z
+  .object({
+    title: noteTitleSchema.optional(),
+    content: noteContentSchema.optional(),
+    color: noteColorSchema.optional(),
+    pinned: z.boolean().optional(),
+    labels: noteLabelsSchema.optional(),
+  })
+  .refine(
+    (value) =>
+      (value.title?.length ?? 0) > 0 || (value.content ? !isEmptyNoteContent(value.content) : false),
+    "A note needs a title or some text.",
+  );
+
+export type CreateNoteValues = z.output<typeof createNoteSchema>;
+
+export const updateNoteSchema = z
+  .object({
+    id: idSchema,
+    title: noteTitleSchema.optional(),
+    content: noteContentSchema.optional(),
+    color: noteColorSchema.optional(),
+    pinned: z.boolean().optional(),
+    labels: noteLabelsSchema.optional(),
+  })
+  .refine((value) => Object.keys(value).length > 1, "Nothing to update.");
+
+export type UpdateNoteValues = z.output<typeof updateNoteSchema>;
+
+export const noteIdSchema = z.object({ id: idSchema });
+
+/** Drag-and-drop order of the notes board, plus an optional pin flip. */
+export const reorderNotesSchema = z.object({
+  orderedIds: z.array(idSchema).min(1).max(5000),
+  pinned: z
+    .object({ id: idSchema, pinned: z.boolean() })
+    .optional(),
+});
+
+export type ReorderNotesValues = z.output<typeof reorderNotesSchema>;
 
 /* -------------------------------------------------------------------------- */
 /* Web Push                                                                   */

@@ -138,8 +138,8 @@ export function BackupPanel({
         <div className="text-xs text-muted-foreground">
           <p className="font-medium text-foreground">Reset all data</p>
           <p>
-            Deletes all {taskCount} tasks, subtasks, habits, categories and history, and returns
-            the settings to their defaults.
+            Deletes all {taskCount} tasks, subtasks, habits, categories, notes and history, and
+            returns the settings to their defaults.
           </p>
           <Button
             variant="ghost"
@@ -160,8 +160,8 @@ export function BackupPanel({
             <DialogTitle>Import this backup?</DialogTitle>
             <DialogDescription>
               Importing <span className="font-medium text-foreground">adds</span> what the file
-              contains — tasks, subtasks, categories and habits — and updates rows it already
-              knows. Nothing in your workspace is deleted.
+              contains — tasks, subtasks, categories, habits and notes — and updates rows it
+              already knows. Nothing in your workspace is deleted.
             </DialogDescription>
           </DialogHeader>
 
@@ -189,6 +189,8 @@ export function BackupPanel({
               <dd className="text-right tabular-nums">{pending.summary.categories}</dd>
               <dt className="text-muted-foreground">Habits</dt>
               <dd className="text-right tabular-nums">{pending.summary.habits}</dd>
+              <dt className="text-muted-foreground">Notes</dt>
+              <dd className="text-right tabular-nums">{pending.summary.notes}</dd>
               <dt className="text-muted-foreground">History events</dt>
               <dd className="text-right tabular-nums">{pending.summary.events}</dd>
               <dt className="text-muted-foreground">Timezone</dt>

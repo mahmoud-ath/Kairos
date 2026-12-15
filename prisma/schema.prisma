@@ -98,6 +98,29 @@ model Habit {
   @@index([userId, paused])
 }
 
+/// A free-form note (title, text, colour, pin), like a sticky note on a board.
+/// Private to one account; unrelated to tasks except that notes are cleared by
+/// "reset everything" and travel in a full backup.
+model Note {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String?
+  content   String   @default("")
+  /// One of the ids in `NOTE_COLORS` (see `src/lib/notes.ts`).
+  color     String   @default("default")
+  pinned    Boolean  @default(false)
+  /// Manual board order within a pinned/unpinned group; smaller comes first.
+  position  Int      @default(0)
+  /// Free-form labels for filtering the Notes board only (see `lib/notes.ts`).
+  labels    String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, pinned, updatedAt])
+  @@index([userId, pinned, position])
+  @@index([userId, updatedAt])
+}
+
 model Category {
   id        String   @id @default(cuid())
   userId    String

@@ -102,7 +102,7 @@ describe("backup validation", () => {
   });
 
   it("rejects an unsupported version", () => {
-    const result = validateBackup({ ...validBackup(), version: 5 });
+    const result = validateBackup({ ...validBackup(), version: 6 });
     expect(result.ok).toBe(false);
   });
 
@@ -385,5 +385,68 @@ describe("backup export shape", () => {  it("is versioned and contains every ent
     });
     const result = validateBackup(JSON.parse(JSON.stringify(file)));
     expect(result.ok).toBe(true);
+  });
+});
+
+describe("version 5 additions", () => {
+  it("carries pinned tasks and notes, and counts them", () => {
+    const file = buildBackupFile({
+      settings: { theme: "system", timezone: "UTC", weekStartsOn: 1 },
+      categories: [],
+      notes: [
+        {
+          id: "note-1",
+          title: "Ideas",
+          content: "<h1>Ship notes</h1>",
+          color: "yellow",
+          pinned: true,
+          position: 3,
+          labels: ["Work", "Ideas"],
+          createdAt: new Date("2026-12-01T09:00:00.000Z"),
+          updatedAt: new Date("2026-12-02T09:00:00.000Z"),
+        },
+      ],
+      tasks: [
+        {
+          id: "task-1",
+          title: "Pinned task",
+          notes: null,
+          status: "TODO",
+          categoryId: null,
+          parentId: null,
+          scheduledDate: null,
+          dueDate: null,
+          position: 0,
+          pinned: true,
+          createdAt: new Date("2026-12-01T09:00:00.000Z"),
+          updatedAt: new Date("2026-12-01T09:00:00.000Z"),
+          completedAt: null,
+        },
+      ],
+      events: [],
+    });
+
+    expect(file.data.tasks[0].pinned).toBe(true);
+    expect(file.data.notes?.[0]).toMatchObject({
+      id: "note-1",
+      color: "yellow",
+      pinned: true,
+      position: 3,
+      labels: ["Work", "Ideas"],
+    });
+
+    const result = validateBackup(JSON.parse(JSON.stringify(file)));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.summary.notes).toBe(1);
+  });
+
+  it("rejects duplicate note ids", () => {
+    const backup = validBackup();
+    const note = { id: "note-1", content: "Hello" };
+    (backup.data as { notes?: unknown[] }).notes = [note, note];
+    const result = validateBackup(backup);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.join(" ")).toMatch(/Duplicate note id/);
   });
 });

@@ -13,6 +13,33 @@ export type ThemePreference = "light" | "dark" | "system";
 /** Root font-size scale for the whole app (see FONT_SCALES in lib/constants). */
 export type FontScale = "compact" | "default" | "large" | "larger";
 
+/** Colour id for a standalone note (the palette lives in `lib/notes.ts`). */
+export type NoteColor =
+  | "default"
+  | "yellow"
+  | "green"
+  | "blue"
+  | "pink"
+  | "purple"
+  | "orange"
+  | "teal";
+
+/** A free-form note shown in the Notes view. */
+export type NoteDTO = {
+  id: string;
+  title: string | null;
+  /** Rich-text HTML subset (see `src/lib/note-format.ts`). */
+  content: string;
+  color: NoteColor;
+  pinned: boolean;
+  /** Manual order within the pinned/unpinned groups; smaller comes first. */
+  position: number;
+  /** Labels for filtering the Notes board only. */
+  labels: string[];
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type SubtaskDTO = {
   id: string;
   title: string;

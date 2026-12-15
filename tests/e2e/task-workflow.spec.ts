@@ -286,9 +286,9 @@ test.describe("task workflow", () => {
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.format).toBe("kairos-backup");
-    // Bumped to 4 when a file could describe a partial export; older files are
-    // still accepted on import (see SUPPORTED_BACKUP_VERSIONS).
-    expect(body.version).toBe(4);
+    // Bumped to 5 when notes and pinned tasks joined the format; older files
+    // are still accepted on import (see SUPPORTED_BACKUP_VERSIONS).
+    expect(body.version).toBe(5);
     expect(Array.isArray(body.data.tasks)).toBe(true);
     expect(body.data.settings.timezone).toBeTruthy();
     expect(body.data.tasks[0]).not.toHaveProperty("priority");

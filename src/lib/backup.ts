@@ -15,16 +15,26 @@
  *  - v4: an optional `scope` describing a partial export (only open tasks, or a
  *        single category). Imports are additive either way; the scope only tells
  *        the reader what the file is.
+ *  - v5: pinned tasks (`pinned`) and standalone `notes`. Both optional, so files
+ *        written before they existed still import unchanged.
  */
 
 import { z } from "zod";
 
 import { DATE_ONLY_PATTERN, isValidDateOnly, isValidTimeZone } from "@/lib/dates";
-import { NOTES_MAX_LENGTH, NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from "@/lib/constants";
+import {
+  NAME_MAX_LENGTH,
+  NOTE_CONTENT_MAX_LENGTH,
+  NOTE_LABEL_LIMIT,
+  NOTE_LABEL_MAX_LENGTH,
+  NOTE_TITLE_MAX_LENGTH,
+  NOTES_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+} from "@/lib/constants";
 
 export const BACKUP_FORMAT = "kairos-backup";
-export const BACKUP_VERSION = 4;
-export const SUPPORTED_BACKUP_VERSIONS = [1, 2, 3, 4] as const;
+export const BACKUP_VERSION = 5;
+export const SUPPORTED_BACKUP_VERSIONS = [1, 2, 3, 4, 5] as const;
 
 const dateOnly = z
   .string()
@@ -59,6 +69,8 @@ export const backupTaskSchema = z.object({
   scheduledDate: nullableDateOnly.optional(),
   dueDate: nullableDateOnly.optional(),
   position: z.number().int(),
+  /** v5: whether the task is pinned to the top of its views. */
+  pinned: z.boolean().optional(),
   createdAt: timestamp.optional(),
   updatedAt: timestamp.optional(),
   completedAt: nullableTimestamp.optional(),
@@ -81,6 +93,20 @@ export const backupHabitSchema = z.object({
   /** The first day the habit is due. Inferred on import when absent. */
   startDate: nullableDateOnly.optional(),
   createdAt: timestamp.optional(),
+});
+
+/** v5: a standalone note. Colour is sanitised on import. */
+export const backupNoteSchema = z.object({
+  id: z.string().min(1).max(64),
+  title: z.string().max(NOTE_TITLE_MAX_LENGTH).nullable().optional(),
+  content: z.string().max(NOTE_CONTENT_MAX_LENGTH),
+  color: z.string().max(32).optional(),
+  pinned: z.boolean().optional(),
+  /** Manual board order; optional so files written before dragging still load. */
+  position: z.number().int().optional(),
+  labels: z.array(z.string().max(NOTE_LABEL_MAX_LENGTH * 4)).max(NOTE_LABEL_LIMIT * 2).optional(),
+  createdAt: timestamp.optional(),
+  updatedAt: timestamp.optional(),
 });
 
 export const backupEventSchema = z.object({
@@ -119,6 +145,8 @@ export const backupDataSchema = z.object({
   events: z.array(backupEventSchema).max(500000).optional(),
   /** v3. Absent in older files, which simply have no habits. */
   habits: z.array(backupHabitSchema).max(1000).optional(),
+  /** v5. Only a full export carries notes; older files simply have none. */
+  notes: z.array(backupNoteSchema).max(50000).optional(),
   /** Legacy (v1): ignored, reported as a warning. */
   labels: z.array(z.unknown()).max(5000).optional(),
   taskLabels: z.array(z.unknown()).max(200000).optional(),
@@ -128,7 +156,13 @@ export const backupDataSchema = z.object({
 
 export const backupFileSchema = z.object({
   format: z.literal(BACKUP_FORMAT),
-  version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  version: z.union([
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+  ]),
   exportedAt: timestamp.optional(),
   data: backupDataSchema,
 });
@@ -137,6 +171,7 @@ export type BackupFile = z.infer<typeof backupFileSchema>;
 export type BackupTask = z.infer<typeof backupTaskSchema>;
 export type BackupCategory = z.infer<typeof backupCategorySchema>;
 export type BackupHabit = z.infer<typeof backupHabitSchema>;
+export type BackupNote = z.infer<typeof backupNoteSchema>;
 export type BackupEvent = z.infer<typeof backupEventSchema>;
 
 export type BackupSummary = {
@@ -151,6 +186,7 @@ export type BackupSummary = {
   completedTasks: number;
   categories: number;
   habits: number;
+  notes: number;
   events: number;
   timezone: string;
   theme: string;
@@ -209,6 +245,12 @@ export function validateBackup(raw: unknown): BackupValidation {
   for (const habit of data.habits ?? []) {
     if (habitIds.has(habit.id)) errors.push(`Duplicate habit id "${habit.id}".`);
     habitIds.add(habit.id);
+  }
+
+  const noteIds = new Set<string>();
+  for (const note of data.notes ?? []) {
+    if (noteIds.has(note.id)) errors.push(`Duplicate note id "${note.id}".`);
+    noteIds.add(note.id);
   }
 
   const taskById = new Map<string, BackupTask>();
@@ -314,6 +356,7 @@ export function validateBackup(raw: unknown): BackupValidation {
       completedTasks,
       categories: data.categories.length,
       habits: (data.habits ?? []).length,
+      notes: (data.notes ?? []).length,
       events: events.length,
       timezone: data.settings.timezone,
       theme: data.settings.theme,
@@ -356,7 +399,20 @@ export function buildBackupFile(input: {
     paused: boolean;
     startDate: Date;
     createdAt: Date;
-  }>;  tasks: Array<{
+  }>;
+  /** Optional so a call site built before notes existed still compiles. */
+  notes?: Array<{
+    id: string;
+    title: string | null;
+    content: string;
+    color: string;
+    pinned: boolean;
+    position?: number;
+    labels?: string[];
+    createdAt: Date;
+    updatedAt: Date;
+  }>;
+  tasks: Array<{
     id: string;
     title: string;
     notes: string | null;
@@ -366,6 +422,7 @@ export function buildBackupFile(input: {
     scheduledDate: Date | null;
     dueDate: Date | null;
     position: number;
+    pinned?: boolean;
     createdAt: Date;
     updatedAt: Date;
     completedAt: Date | null;
@@ -425,11 +482,23 @@ export function buildBackupFile(input: {
         scheduledDate: dateOnly(task.scheduledDate),
         dueDate: dateOnly(task.dueDate),
         position: task.position,
+        pinned: task.pinned ?? false,
         createdAt: task.createdAt.toISOString(),
         updatedAt: task.updatedAt.toISOString(),
         completedAt: task.completedAt ? task.completedAt.toISOString() : null,
         habitId: task.habitId ?? null,
         habitDate: dateOnly(task.habitDate ?? null),
+      })),
+      notes: (input.notes ?? []).map((note) => ({
+        id: note.id,
+        title: note.title,
+        content: note.content,
+        color: note.color,
+        pinned: note.pinned,
+        position: note.position ?? 0,
+        labels: note.labels ?? [],
+        createdAt: note.createdAt.toISOString(),
+        updatedAt: note.updatedAt.toISOString(),
       })),
       events: input.events.map((event) => ({
         id: event.id,

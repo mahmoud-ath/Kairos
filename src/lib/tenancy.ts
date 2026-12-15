@@ -21,6 +21,7 @@ export const TENANT_MODEL_NAMES = [
   "Settings",
   "Habit",
   "PushSubscription",
+  "Note",
 ] as const;
 
 export type TenantModelName = (typeof TENANT_MODEL_NAMES)[number];

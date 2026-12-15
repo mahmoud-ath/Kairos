@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, CalendarDays, StickyNote } from "lucide-react";
+import { CalendarClock, CalendarDays, SquarePen } from "lucide-react";
 
 import { formatCompactDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -83,7 +83,7 @@ export function NotesButton({
         !hasNotes && "opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100",
       )}
     >
-      <StickyNote className="h-3.5 w-3.5" />
+      <SquarePen className="h-3.5 w-3.5" />
     </button>
   );
 }

@@ -1,6 +1,13 @@
 "use client";
 
-import { CircleCheckBig, ListTodo, CalendarDays, Repeat, Sparkles } from "lucide-react";
+import {
+  CalendarDays,
+  CircleCheckBig,
+  ListTodo,
+  Repeat,
+  Sparkles,
+  SquarePen,
+} from "lucide-react";
 
 import type { ViewCounts } from "@/lib/views";
 
@@ -34,4 +41,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/magic", label: "Magic Task", icon: Sparkles },
   { href: "/completed", label: "Completed", icon: CircleCheckBig, countKey: "completed" },
   { href: "/habits", label: "Habits", icon: Repeat, countKey: "habits" },
+  // Free-form notes: no counter, because a note is not work to finish.
+  { href: "/notes", label: "Notes", icon: SquarePen },
 ];

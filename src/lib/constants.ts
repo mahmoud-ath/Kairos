@@ -83,6 +83,14 @@ export const NOTES_MAX_LENGTH = 5000;
 export const NAME_MAX_LENGTH = 60;
 export const NICKNAME_MAX_LENGTH = 12;
 
+/** Limits for the standalone Notes view (title + body of one note). */
+export const NOTE_TITLE_MAX_LENGTH = 200;
+export const NOTE_CONTENT_MAX_LENGTH = 20000;
+
+/** Limits for labels on a note (used only to filter the Notes board). */
+export const NOTE_LABEL_MAX_LENGTH = 30;
+export const NOTE_LABEL_LIMIT = 20;
+
 /** How an account with no nickname and no usable email is greeted. */
 export const DEFAULT_NICKNAME = "Chief";
 

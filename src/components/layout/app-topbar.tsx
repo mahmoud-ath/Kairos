@@ -2,6 +2,7 @@
 
 import { LogOut, Menu, Search, Settings, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { useAppData, useSearch } from "@/components/app-data";
@@ -40,6 +41,9 @@ export function AppTopbar({ onOpenNav }: { onOpenNav?: () => void }) {
   const { query, setQuery, clear } = useSearch();
   const [menuOpen, setMenuOpen] = useState(false);
   const name = displayName(settings.nickname, email);
+  // The same box filters tasks in the workspace and notes on the Notes page.
+  const filterLabel =
+    usePathname() === "/notes" ? "Filter notes on this page" : "Filter tasks on this page";
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-4">
@@ -76,8 +80,8 @@ export function AppTopbar({ onOpenNav }: { onOpenNav?: () => void }) {
             onKeyDown={(event) => {
               if (event.key === "Escape") clear();
             }}
-            placeholder="Filter tasks on this page…"
-            aria-label="Filter tasks on this page"
+            placeholder={`${filterLabel}…`}
+            aria-label={filterLabel}
             className="h-9 pl-9 pr-9"
           />
           {query ? (

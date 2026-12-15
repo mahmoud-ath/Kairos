@@ -55,6 +55,19 @@ export async function GET() {
     // the cron job just finds no devices — so the probe is what would notice.
     await prisma.pushSubscription.findFirst({ select: { id: true, lastSentDate: true } });
     await prisma.rateLimitCounter.findFirst({ select: { key: true, resetAt: true } });
+    // The Notes table, probed like the others so a missing migration fails
+    // health instead of only the Notes page.
+    await prisma.note.findFirst({
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        color: true,
+        pinned: true,
+        position: true,
+        labels: true,
+      },
+    });
     return NextResponse.json({ ok: true, database: "ok" });
   } catch (error) {
     console.error("[kairos] health check failed", error);

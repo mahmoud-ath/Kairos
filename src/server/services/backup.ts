@@ -12,6 +12,8 @@ import {
 import { dateOnlyToDate } from "@/lib/dates";
 import { formatHabitDays, parseHabitDays } from "@/lib/habits";
 import { DEFAULT_CATEGORY_ICON, isCategoryIconName } from "@/lib/category-icons";
+import { isNoteColor, addNoteLabels, normalizeNoteLabel } from "@/lib/notes";
+import { sanitizeNoteHtml } from "@/lib/note-format";
 import { scopedPrisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
 import { getSettings } from "@/server/services/settings";
@@ -41,10 +43,11 @@ export async function exportBackup(
 ): Promise<BackupFile> {
   const scope = options.scope ?? "all";
   const prisma = scopedPrisma(userId);
-  const [settings, categoryRows, habitRows, taskRows, eventRows] = await Promise.all([
+  const [settings, categoryRows, habitRows, noteRows, taskRows, eventRows] = await Promise.all([
     getSettings(userId),
     prisma.category.findMany({ orderBy: { position: "asc" } }),
     prisma.habit.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
+    prisma.note.findMany({ orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }] }),
     prisma.task.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
     prisma.taskEvent.findMany({ orderBy: { timestamp: "asc" } }),
   ]);
@@ -118,6 +121,9 @@ export async function exportBackup(
     },
     categories,
     habits,
+    // Notes belong to the workspace as a whole, not to a category or a task
+    // status, so only a full export carries them.
+    notes: scope === "all" ? noteRows : [],
     tasks,
     events,
     scope: exportScope,
@@ -227,6 +233,30 @@ export async function importBackup(
         });
       }
 
+      // Notes are independent of tasks: upserted by id, like everything else,
+      // so re-importing the same file changes nothing and an import into a used
+      // workspace adds notes instead of replacing them.
+      for (const note of data.notes ?? []) {
+        const values = {
+          title: note.title ?? null,
+          content: sanitizeNoteHtml(note.content),
+          color: note.color && isNoteColor(note.color) ? note.color : "default",
+          pinned: note.pinned ?? false,
+          position: note.position ?? 0,
+          labels: addNoteLabels([], (note.labels ?? []).map(normalizeNoteLabel)),
+        };
+        await tx.note.upsert({
+          where: { id: note.id },
+          create: {
+            id: note.id,
+            userId,
+            ...values,
+            ...(note.createdAt ? { createdAt: new Date(note.createdAt) } : {}),
+          },
+          update: values,
+        });
+      }
+
       const parents = data.tasks.filter((task) => !task.parentId);
       const children = data.tasks.filter((task) => task.parentId);
       const parentById = new Map(data.tasks.map((task) => [task.id, task]));
@@ -250,6 +280,7 @@ export async function importBackup(
           scheduledDate: task.scheduledDate ? dateOnlyToDate(task.scheduledDate) : null,
           dueDate: task.dueDate ? dateOnlyToDate(task.dueDate) : null,
           position: task.position,
+          pinned: task.pinned ?? false,
           habitId,
           habitDate: habitDate ? dateOnlyToDate(habitDate) : null,
           completedAt:
@@ -348,6 +379,7 @@ export async function resetAllData(userId: string): Promise<void> {
     await tx.taskEvent.deleteMany();
     await tx.task.deleteMany();
     await tx.habit.deleteMany();
+    await tx.note.deleteMany();
     await tx.category.deleteMany();
     // Devices go too: "start over" must not leave a phone receiving a reminder
     // about a workspace that has been emptied. A backup file never carries them,
