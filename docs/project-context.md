@@ -1220,6 +1220,57 @@ the test push so the whole path is exercised.
 
 ---
 
+## 21. Pinned tasks and Notes (2026-12-15)
+
+Migration `20261215120000_pinned_tasks_and_notes` adds `Task.pinned` (boolean,
+default false) and a standalone `Note` table (`id`, `userId`, optional `title`,
+`content`, `color`, `pinned`, timestamps). Both are additive.
+
+**Pinning.** A pinned open task leaves its date group and leads the view in a
+`Pinned` section (`buildSections` in `src/lib/views.ts` splits pinned tasks out
+before grouping, so a task is never listed or counted twice). It appears in the
+views it already belongs to: Today only when it is on today's list, a category
+only when it is in that category, All Tasks always. Completed pinned tasks live
+in Completed; pinning only affects open work. Pinned tasks cannot be dragged (the
+Pinned section is not a drag target) — pin/unpin is the explicit action on the
+row, in the row menu, and in the task details panel. `updateTask` rejects pinning
+a subtask. Backup format v5 carries `pinned` on tasks.
+
+**Notes.** `/notes` is a Google-Keep-style board: a composer at the top, a grid
+of sticky notes (pinned first, then the manual drag order, then newest edit),
+eight pastel colours, and an edit dialog for title, text, colour, pin, labels and
+delete. It is in the sidebar (`NAV_ITEMS`, no counter), on `Shift + N`
+(`go-notes`), and disallowed for crawlers in `robots.ts`. Pure helpers live in
+`src/lib/notes.ts` (`NOTE_COLORS`, `sortNotes`, `filterNotes`, `noteHeading`,
+label helpers) and `src/lib/note-format.ts` (the sanitised rich-text subset:
+`h1/h2/b/i/u/br/div/p`); the service is `src/server/services/notes.ts`; actions
+are `src/server/actions/notes.ts`. Migration
+`20261215130000_note_labels_and_order` adds `Note.position` (drag order) and
+`Note.labels` (`String[]`, note-only filter labels). The `Note` model is in
+`TENANT_MODEL_NAMES` and is probed by `/api/health`. Notes are private to the
+account, cleared by "Reset everything", and travel in a **full** backup only
+(partial category/open exports omit them). Full backup files are now version
+**5**.
+
+**Note rich text** is stored as a small allow-listed HTML subset in
+`Note.content` (no attributes, scripts, styles or links). The editor is a
+contentEditable surface with an **A** menu (H1/H2, bold, italic, underline, clear
+formatting) using `execCommand`; paste/drop insert plain text; the Zod boundary
+and the backup importer sanitise again, and the card renders the parsed tree as
+React nodes (never raw HTML). Legacy plain-text notes keep their line breaks.
+
+**The board is a dynamic masonry grid** (`columns-1 / sm:2 / lg:3 / xl:4`): the
+column count — and so the card width — follows the screen size, while each
+card's height scales with its content up to a preview budget
+(`NOTE_CARD_PREVIEW_CHARS = 500` and `NOTE_CARD_PREVIEW_LINES = 12`, whichever
+comes first; `previewNoteContent` in `lib/note-format.ts` truncates the parsed
+tree, keeps formatting in the kept part and appends an ellipsis). The edit dialog
+always shows the whole note. Dragging a card by its grip handle persists
+`position` through `reorderNotesAction`; dropping across the pinned boundary
+flips `pinned`. Dragging is disabled while a text/label filter is active.
+
+---
+
 ## Related documents
 
 | Document | Purpose |
