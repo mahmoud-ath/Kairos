@@ -25,7 +25,7 @@ export type RateLimitPolicy = {
 };
 
 /** Which family of request is being limited. */
-export type RateLimitBucket = "mutation" | "expensive" | "backup" | "cron";
+export type RateLimitBucket = "mutation" | "expensive" | "backup" | "cron" | "auth";
 
 /**
  * The limits.
@@ -39,6 +39,10 @@ export const RATE_LIMITS: Record<RateLimitBucket, RateLimitPolicy> = {
   expensive: { limit: 5, windowSeconds: 60 },
   backup: { limit: 10, windowSeconds: 3600 },
   cron: { limit: 6, windowSeconds: 3600 },
+  // Anonymous auth attempts (sign-in, sign-up, OAuth start, callback): the only
+  // fully anonymous write path, so it gets a tighter budget keyed on the client
+  // address. Supabase's own limits remain the second layer.
+  auth: { limit: 10, windowSeconds: 60 },
 };
 
 /** Actions that are cheap to call and expensive to serve. */

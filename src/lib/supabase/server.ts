@@ -3,6 +3,8 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+import { shouldUseSecureCookies } from "@/lib/auth-rules";
+
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers.
  *
@@ -10,6 +12,22 @@ import { cookies } from "next/headers";
  * so the write below is allowed to fail silently — `src/middleware.ts` is what
  * actually refreshes the session, exactly as `@supabase/ssr` recommends.
  */
+
+/**
+ * Session cookie hardening.
+ *
+ * No browser code reads or writes the session (every auth call is a Server
+ * Action), so the cookies can be `httpOnly` — invisible to any injected script —
+ * and `Secure` on an HTTPS deployment. `SameSite=Lax` still lets the OAuth and
+ * email-confirmation redirects come back to `/auth/callback` while blocking a
+ * cross-site POST from riding an existing session.
+ */
+const SESSION_COOKIE_OPTIONS = {
+  path: "/",
+  sameSite: "lax",
+  httpOnly: true,
+  secure: shouldUseSecureCookies(),
+} as const;
 
 /** True when the Supabase project is configured for this deployment. */
 export function isSupabaseConfigured(): boolean {
@@ -32,6 +50,7 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return cookieStore.getAll();

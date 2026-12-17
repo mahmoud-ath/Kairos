@@ -14,16 +14,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-
-const MIN_PASSWORD_LENGTH = 8;
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, passwordProblem } from "@/lib/auth-rules";
+import { changePasswordAction } from "@/server/actions/auth";
 
 /**
  * Change the account password.
  *
- * Going through Supabase directly is deliberate: it is the only thing that
- * holds the credential, and the change must be authorised by the current
- * session (which the browser client has, and the server does not need to see).
+ * The change runs in a Server Action so it can be rate limited and validated
+ * there. The session is an httpOnly cookie the server reads, so the browser
+ * never handles the credential or the access token.
  */
 export function ChangePasswordDialog({
   open,
@@ -46,8 +45,9 @@ export function ChangePasswordDialog({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Choose at least ${MIN_PASSWORD_LENGTH} characters.`);
+    const problem = passwordProblem(password);
+    if (problem) {
+      setError(problem);
       return;
     }
     if (password !== confirm) {
@@ -58,17 +58,16 @@ export function ChangePasswordDialog({
     setBusy(true);
     setError(null);
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error: updateError } = await supabase.auth.updateUser({ password });
-      if (updateError) {
-        setError(updateError.message);
+      const result = await changePasswordAction({ password });
+      if (!result.ok) {
+        setError(result.error);
         return;
       }
       toast.success("Password updated");
       reset();
       onOpenChange(false);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not reach the sign-in service.");
+    } catch {
+      setError("Could not reach the sign-in service.");
     } finally {
       setBusy(false);
     }
@@ -99,7 +98,8 @@ export function ChangePasswordDialog({
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              minLength={MIN_PASSWORD_LENGTH}
+              minLength={PASSWORD_MIN_LENGTH}
+              maxLength={PASSWORD_MAX_LENGTH}
               required
             />
           </div>

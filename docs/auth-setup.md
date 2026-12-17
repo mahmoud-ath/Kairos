@@ -293,16 +293,27 @@ Use a **private/incognito window** so you are not already signed in.
 | --- | --- |
 | `src/app/(auth)/register/page.tsx` | the create-account page |
 | `src/app/(auth)/login/page.tsx` | the sign-in page |
-| `src/components/auth/auth-form.tsx` | the shared email/password form, the Google button, password reveal, and the "check your inbox" state |
-| `src/components/auth/auth-shell.tsx` | the frame both pages share |
-| `src/app/auth/callback/route.ts` | exchanges the OAuth or email `code` for a session |
+| `src/components/auth/login-form.tsx` | the sign-in form — email, password, Google |
+| `src/components/auth/register-form.tsx` | the registration form — email, password with live requirements, confirm password, Google, and the "check your inbox" state |
+| `src/components/auth/form-fields.tsx` | shared field primitives (email, password with reveal, error box, Google mark) |
+| `src/components/auth/auth-shell.tsx` | the card frame, with per-page aside content |
+| `src/server/actions/auth.ts` | `signInAction`, `signUpAction`, `startGoogleOAuthAction`, `changePasswordAction`, `signOutAction` — every credential is handled on the server |
+| `src/app/auth/callback/route.ts` | exchanges the OAuth or email `code` for a session (rate-limited, allow-listed, no-store) |
 | `src/middleware.ts` | refreshes the session and redirects signed-out visitors to `/login` |
 | `src/server/auth.ts` | `requireAuthProfile()` / `requireUserId()` — the only place the current owner is established |
-| `src/lib/supabase/server.ts` · `client.ts` | Supabase clients for the server and the browser |
+| `src/lib/supabase/server.ts` | the only Supabase client — httpOnly, Secure on HTTPS, SameSite=Lax session cookies |
+| `src/lib/auth-rules.ts` · `auth-messages.ts` | pure rules: next-path guard, password bounds, allow-list, neutral error copy |
 | `src/server/db.ts` | `scopedPrisma(userId)` — makes every query belong to one user |
 
 The `(auth)` group is parenthesised, so the URLs stay `/login` and `/register`;
 the group only adds the shared frame (header, background, centring).
+
+**The browser never talks to Supabase.** Sign-in, sign-up, OAuth start and password
+changes are Server Actions, validated with Zod and throttled by the `auth` rate-limit
+bucket (10/min per client address) before they reach Supabase. Provider errors are
+mapped to neutral copy (`src/lib/auth-messages.ts`) so responses cannot be used to
+enumerate accounts. The session lives in an **httpOnly** cookie written by the server
+client, so page JavaScript cannot read it, and the CSP keeps `connect-src 'self'`.
 
 `/register` is listed in `sitemap.xml` and is indexable; `/login` is marked
 `noindex`, since there is nothing for a search engine to gain from it.
@@ -351,7 +362,7 @@ deployment is visibly broken rather than silently public.
 | Google sign-in returns, then bounces to `/login` | Redirect URLs do not include `…/**` | fix §7 |
 | Nobody receives a confirmation email | built-in SMTP rate limit | add your own SMTP or turn confirmation off (§5) |
 | `Invalid login credentials` | wrong password, or the account was never confirmed | reset the password, or resend the confirmation |
-| Console: CSP blocks `https://<ref>.supabase.co` | the app was built before the variables existed, or with an old ref | redeploy — the CSP reads the same variable ([troubleshooting.md §2](troubleshooting.md#2-which-supabase-project-is-my-build-using)) |
+| Console: CSP blocks `https://<ref>.supabase.co` | an old build still containing a browser-side Supabase client | redeploy the current code — all auth calls are server-side, so the CSP only allows `connect-src 'self'` |
 | Sign-in works but the app 500s | the database is missing the multi-user migration | [`deployment.md`](deployment.md) §7 |
 | Locked out while fixing something | — | set `KAIROS_AUTH_DISABLED=true` in Vercel, redeploy, fix, then remove it |
 

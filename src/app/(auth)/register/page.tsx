@@ -1,11 +1,19 @@
+import { BellRing, ListTodo, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { AuthForm } from "@/components/auth/auth-form";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { RegisterForm } from "@/components/auth/register-form";
 import { safeNextPath } from "@/lib/auth-rules";
 import { SITE_NAME } from "@/lib/site";
 import { isAuthDisabled } from "@/server/auth";
+
+/** What a new account gets — distinct from the sign-in page's reminder list. */
+const REGISTER_HIGHLIGHTS = [
+  { Icon: ListTodo, label: "Tasks, habits and notes in one place" },
+  { Icon: BellRing, label: "Optional daily reminders" },
+  { Icon: ShieldCheck, label: "A private workspace from day one" },
+] as const;
 
 /**
  * Create an account.
@@ -41,10 +49,17 @@ export default async function RegisterPage({
     <AuthShell
       title="Create your account"
       subtitle="Free, and your tasks stay private to you."
+      highlights={REGISTER_HIGHLIGHTS}
+      footnote="Free forever · No card required"
     >
-      <AuthForm
-        mode="signup"
-        initialError={error ? "We could not complete that sign-up. Please try again." : undefined}
+      <RegisterForm
+        initialError={
+          error === "rate_limited"
+            ? "Too many attempts. Please wait a moment and try again."
+            : error
+              ? "We could not complete that sign-up. Please try again."
+              : undefined
+        }
         next={safeNextPath(next)}
       />
     </AuthShell>

@@ -298,9 +298,11 @@ public multi-user one. It was inverted. Now:
 
 ### Flow
 
-- **`/register`** and **`/login`** are separate pages sharing one component
-  (`src/components/auth/auth-form.tsx`, with a `mode` prop). Google appears on
-  both — Supabase treats the first use as sign-up and later uses as sign-in.
+- **`/register`** and **`/login`** are separate pages with their own forms
+  (`src/components/auth/register-form.tsx` and `login-form.tsx`), sharing only
+  field primitives (`form-fields.tsx`). Registration adds confirm-password and a
+  live password-requirements checklist; Google appears on both — Supabase treats
+  the first use as sign-up and later uses as sign-in.
 - **`/auth/callback`** is a Route Handler (not a Server Component) because it
   must set cookies when exchanging the OAuth or email `code` for a session.
 - **`src/middleware.ts`** refreshes the session and redirects:
@@ -382,7 +384,7 @@ src/
     api/              health, backup
     auth/callback/    OAuth + email code exchange
   components/
-    auth/             auth-form (icons, password reveal, spinner), auth-shell
+    auth/             login-form, register-form, form-fields, auth-shell
     marketing/        brand, nav, site-header (+ theme toggle), site-footer,
                       hero, app-preview, features, how-it-works, faq, final-cta
     tasks/            workspace, rows, sections, toolbar, quick-add, optimistic

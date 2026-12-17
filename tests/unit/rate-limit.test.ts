@@ -34,6 +34,7 @@ describe("which bucket an action belongs to", () => {
     expect(perSecond(RATE_LIMITS.expensive)).toBeLessThan(perSecond(RATE_LIMITS.mutation));
     expect(perSecond(RATE_LIMITS.cron)).toBeLessThan(perSecond(RATE_LIMITS.expensive));
     expect(perSecond(RATE_LIMITS.backup)).toBeLessThan(perSecond(RATE_LIMITS.mutation));
+    expect(perSecond(RATE_LIMITS.auth)).toBeLessThan(perSecond(RATE_LIMITS.mutation));
   });
 });
 
@@ -135,6 +136,10 @@ describe("a counter key", () => {
 
   it("namespaces the key so a cron run cannot collide with an account id", () => {
     expect(rateLimitKey("cron", "daily-reminder")).toBe("kairos:rl:cron:daily-reminder");
+  });
+
+  it("keeps the anonymous auth bucket separate from mutations", () => {
+    expect(rateLimitKey("auth", "ip:203.0.113.7")).toBe("kairos:rl:auth:ip:203.0.113.7");
   });
 });
 

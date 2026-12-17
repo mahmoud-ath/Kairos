@@ -8,6 +8,7 @@ import {
   isPublicPath,
   isUnauthenticatedModeEnabled,
   LANDING_PATH,
+  shouldUseSecureCookies,
 } from "@/lib/auth-rules";
 
 /**
@@ -55,6 +56,26 @@ function copyCookies(from: NextResponse, to: NextResponse): NextResponse {
 }
 
 /**
+ * A redirect that may carry a refreshed or cleared session cookie must never be
+ * cached by a browser or a proxy.
+ */
+function noStore(response: NextResponse): NextResponse {
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
+
+/**
+ * Session cookie hardening, matching `lib/supabase/server.ts`: httpOnly (no
+ * browser code reads the session), Secure on HTTPS, SameSite=Lax.
+ */
+const SESSION_COOKIE_OPTIONS = {
+  path: "/",
+  sameSite: "lax",
+  httpOnly: true,
+  secure: shouldUseSecureCookies(),
+} as const;
+
+/**
  * Does this request carry a Supabase session cookie?
  *
  * The cheapest possible question — a string test, no network — used to decide
@@ -80,6 +101,7 @@ async function resolveSession(request: NextRequest, url: string, anonKey: string
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(url, anonKey, {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -101,7 +123,10 @@ async function resolveSession(request: NextRequest, url: string, anonKey: string
     data: { user },
   } = await supabase.auth.getUser();
 
-  return { supabase, user, response };
+  // A getter, not the snapshot: `setAll` replaces `response` whenever auth
+  // writes cookies (a refresh *or* a signOut). Return the current one so a
+  // cleared session is never dropped when a redirect is built.
+  return { supabase, user, getResponse: () => response };
 }
 
 export async function middleware(request: NextRequest) {
@@ -130,9 +155,11 @@ export async function middleware(request: NextRequest) {
       !authDisabled &&
       hasSessionCookie(request)
     ) {
-      const { user, response } = await resolveSession(request, url, anonKey);
+      const { user, getResponse } = await resolveSession(request, url, anonKey);
       if (user && isEmailAllowed(user.email)) {
-        return copyCookies(response, NextResponse.redirect(new URL("/today", request.url)));
+        return noStore(
+          copyCookies(getResponse(), NextResponse.redirect(new URL("/today", request.url))),
+        );
       }
     }
     return NextResponse.next();
@@ -155,13 +182,15 @@ export async function middleware(request: NextRequest) {
     });
   }
 
-  const { supabase, user, response } = await resolveSession(request, url, anonKey);
+  const { supabase, user, getResponse } = await resolveSession(request, url, anonKey);
 
   function redirectTo(target: string, search = ""): NextResponse {
     const nextUrl = request.nextUrl.clone();
     nextUrl.pathname = target;
     nextUrl.search = search;
-    return copyCookies(response, NextResponse.redirect(nextUrl));
+    // `getResponse()` after any signOut above, so the cookie-clearing Set-Cookie
+    // headers are copied onto this redirect.
+    return noStore(copyCookies(getResponse(), NextResponse.redirect(nextUrl)));
   }
 
   // Signed in with an email that is not on the allowlist: drop the session.
@@ -183,7 +212,7 @@ export async function middleware(request: NextRequest) {
     return redirectTo(LOGIN_PATH, `?next=${encodeURIComponent(next)}`);
   }
 
-  return response;
+  return getResponse();
 }
 
 export const config = {

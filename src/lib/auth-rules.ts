@@ -58,18 +58,95 @@ export function isUnauthenticatedModeEnabled(
 }
 
 /**
+ * The longest `?next=` value accepted. Anything longer is a mistake or an
+ * attempt to stuff data into the Location header.
+ */
+export const NEXT_PATH_MAX_LENGTH = 2048;
+
+/**
  * Where to send somebody after signing in.
  *
  * Only a path on this app is ever accepted — never an absolute URL, and never a
  * protocol-relative `//host` — so a crafted `?next=` cannot turn the sign-in page
  * into an open redirect.
+ *
+ * Browsers normalise a backslash to a forward slash in a URL path, so `\` is
+ * refused *anywhere* (not just after the leading `/`): `/\\host` and
+ * `/anything\\..\\//host` both reach another origin. Control characters are
+ * refused too — a CR/LF in a Location header is header injection, and a NUL can
+ * truncate what a parser sees.
  */
 export function safeNextPath(value: string | null | undefined): string {
   if (!value || !value.startsWith("/")) return "/today";
-  // "//host" is protocol-relative, and browsers normalise a backslash to a
-  // forward slash, so "/\host" reaches the same place. Refuse both.
-  if (value.startsWith("//") || value.startsWith("/\\")) return "/today";
+  if (value.length > NEXT_PATH_MAX_LENGTH) return "/today";
+  if (value.startsWith("//") || value.includes("\\")) return "/today";
+  if (/[\u0000-\u001f\u007f]/.test(value)) return "/today";
   return value;
+}
+
+/** The longest password bcrypt will actually read (Supabase hashes with it). */
+export const PASSWORD_MAX_LENGTH = 72;
+export const PASSWORD_MIN_LENGTH = 8;
+
+/** The longest email address RFC 5321 allows. */
+export const EMAIL_MAX_LENGTH = 254;
+
+/** Normalise an email address before it reaches the auth service. */
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/**
+ * What is wrong with a password the user is *choosing*, or `null` when it is
+ * acceptable.
+ *
+ * Applied to sign-up and password changes only — sign-in must accept whatever
+ * the account already has. `PASSWORD_MAX_LENGTH` matters: bcrypt ignores
+ * everything past 72 bytes, so accepting a longer password would silently drop
+ * its tail and let two different inputs open the same account.
+ */
+export function passwordProblem(password: string): string | null {
+  if (password.trim().length === 0) {
+    return "A password cannot be only spaces.";
+  }
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return `Choose a password with at least ${PASSWORD_MIN_LENGTH} characters.`;
+  }
+  if (password.length > PASSWORD_MAX_LENGTH) {
+    return `Passwords can be at most ${PASSWORD_MAX_LENGTH} characters.`;
+  }
+  return null;
+}
+
+/**
+ * The client address from an `x-forwarded-for` header.
+ *
+ * Vercel (and most proxies) append the real client to the left of the list.
+ * Only a plausible IPv4/IPv6 token is accepted, so a garbage header cannot
+ * become an arbitrarily long rate-limit key. **Never used for authorisation** —
+ * only to throttle anonymous auth attempts.
+ */
+export function forwardedClientIp(header: string | null | undefined): string | null {
+  if (!header) return null;
+  const first = header.split(",")[0]?.trim();
+  if (!first || first.length > 64) return null;
+  if (!/^[0-9a-fA-F:.]+$/.test(first)) return null;
+  return first;
+}
+
+/**
+ * Should session cookies carry the `Secure` attribute?
+ *
+ * True on a hosted deployment and whenever the canonical URL is HTTPS. A local
+ * `http://localhost` run keeps working (browsers treat localhost as a secure
+ * context anyway), while a plain-HTTP deployment is not handed a cookie it
+ * cannot send back.
+ */
+export function shouldUseSecureCookies(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if (isHostedDeployment(env)) return true;
+  return (env.NEXT_PUBLIC_APP_URL ?? "").startsWith("https://");
 }
 
 /**

@@ -21,11 +21,12 @@ because a rate limiter bolted onto `/api/*` would protect almost nothing.
 | `/api/backup` | GET | session | Repeated full-workspace export: memory + DB + bandwidth |
 | `/api/cron/daily-reminder` | GET | shared secret | Already gated; a leaked secret lets someone spam every device |
 | `/api/health` | GET | none | Cheap; probing only |
-| `/login`, `/register`, `/auth/callback` | POST/GET | none | **Not protected by Kairos at all** — Supabase's own limits apply |
+| `/login`, `/register`, `/auth/callback` | POST/GET | none | **Auth actions + callback**: server-side, throttled by the `auth` bucket (10/min per client address); Supabase's own limits remain the second layer |
 
-The last row is the important one: **auth is the only fully anonymous write path**,
-and it belongs to Supabase. Kairos cannot rate-limit a request it never sees, so
-this plan covers what it does see and lists what must be configured in Supabase.
+The last row is the important one: **auth is the only fully anonymous write path**.
+It used to run browser-to-Supabase and was invisible to Kairos; it is now handled by
+Server Actions (`src/server/actions/auth.ts`) and the callback route, so the `auth`
+bucket throttles it in the app, with Supabase Auth's own limits as a second layer.
 
 ### Verified starting point
 
@@ -326,10 +327,10 @@ curl -s https://<your-app>/api/health                     # must stay ok
 
 ### 8.3 Supabase auth limits (step 4)
 
-`/login`, `/register` and password reset talk to Supabase from the browser, so they
-never reach `runAction()`. GoTrue's own limits are the only brake there, and the
-public `/auth/v1/settings` endpoint does **not** expose them — they need the
-Management API:
+Sign-in, sign-up, password change and the callback route are throttled by the `auth`
+bucket keyed on the client address (`x-forwarded-for`), which is a coarse limit; GoTrue's
+own limits are still the second layer. The public `/auth/v1/settings` endpoint does
+**not** expose them — they need the Management API:
 
 ```bash
 SUPABASE_ACCESS_TOKEN=sbp_… scripts/check-auth-limits.sh          # report

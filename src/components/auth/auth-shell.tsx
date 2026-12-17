@@ -1,19 +1,22 @@
-import { ChartNoAxesColumn, ListTodo, ShieldCheck } from "lucide-react";
+import { ChartNoAxesColumn, ListTodo, ShieldCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { KairosLogo } from "@/components/layout/kairos-logo";
 import { cn } from "@/lib/utils";
 
+type Highlight = { Icon: LucideIcon; label: string };
+
 /**
- * What the app does, in three lines. Icons carry the meaning: the sign-in page
- * is not the place for a feature list.
+ * What returning visitors need to remember, in three lines. The registration
+ * page passes its own list — the two screens should not look like the same page
+ * with different words.
  */
-const HIGHLIGHTS = [
+const LOGIN_HIGHLIGHTS: readonly Highlight[] = [
   { Icon: ListTodo, label: "Tasks, subtasks, categories" },
   { Icon: ChartNoAxesColumn, label: "Progress you can see" },
   { Icon: ShieldCheck, label: "Private to your account" },
-] as const;
+];
 
 /** Staggered entrances — literal class names, so Tailwind can see them. */
 const DELAYS = ["animate-delay-1", "animate-delay-2", "animate-delay-3"] as const;
@@ -24,15 +27,20 @@ const DELAYS = ["animate-delay-1", "animate-delay-2", "animate-delay-3"] as cons
  *
  * A Server Component — the pages pass the interactive form in as `children`. The
  * header, the page background and the centring frame belong to the `(auth)`
- * layout, so this only owns the card.
+ * layout, so this only owns the card. Each page supplies its own aside content,
+ * so `/login` and `/register` are distinct screens.
  */
 export function AuthShell({
   title,
   subtitle,
+  highlights = LOGIN_HIGHLIGHTS,
+  footnote = "Open source · self-hosted",
   children,
 }: {
   title: string;
   subtitle: string;
+  highlights?: readonly Highlight[];
+  footnote?: string;
   children: ReactNode;
 }) {
   return (
@@ -49,7 +57,7 @@ export function AuthShell({
         </Link>
 
         <ul className="flex flex-col gap-5">
-          {HIGHLIGHTS.map(({ Icon, label }, index) => (
+          {highlights.map(({ Icon, label }, index) => (
             <li
               key={label}
               className={cn(
@@ -65,7 +73,7 @@ export function AuthShell({
           ))}
         </ul>
 
-        <p className="text-xs text-muted-foreground">Open source · self-hosted</p>
+        <p className="text-xs text-muted-foreground">{footnote}</p>
       </aside>
 
       <div className="flex flex-col justify-center gap-6 p-6 sm:p-8">

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { AuthForm } from "@/components/auth/auth-form";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { LoginForm } from "@/components/auth/login-form";
 import { safeNextPath } from "@/lib/auth-rules";
 import { SITE_NAME } from "@/lib/site";
 import { isAuthDisabled } from "@/server/auth";
@@ -42,14 +42,15 @@ export default async function LoginPage({
       title="Welcome back"
       subtitle="Sign in to pick up where you left off."
     >
-      <AuthForm
-        mode="signin"
+      <LoginForm
         initialError={
           error === "not_allowed"
             ? "That account is not allowed to use this workspace."
-            : error
-              ? "We could not complete that sign-in. Please try again."
-              : undefined
+            : error === "rate_limited"
+              ? "Too many attempts. Please wait a moment and try again."
+              : error
+                ? "We could not complete that sign-in. Please try again."
+                : undefined
         }
         next={safeNextPath(next)}
       />

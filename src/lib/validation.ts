@@ -8,6 +8,12 @@
 
 import { z } from "zod";
 
+import {
+  EMAIL_MAX_LENGTH,
+  NEXT_PATH_MAX_LENGTH,
+  normalizeEmail,
+  passwordProblem,
+} from "@/lib/auth-rules";
 import { isAvatarId } from "@/lib/avatars";
 import { isCategoryIconName } from "@/lib/category-icons";
 import {
@@ -104,6 +110,50 @@ export const nicknameSchema = z
 
 /** Only ids from the avatar catalogue are accepted. */
 export const avatarIdSchema = z.string().refine(isAvatarId, "Unknown avatar.");
+
+/* -------------------------------------------------------------------------- */
+/* Auth                                                                       */
+/* -------------------------------------------------------------------------- */
+
+export const authEmailSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter your email address.")
+  .max(EMAIL_MAX_LENGTH, "That email address is too long.")
+  .email("Enter a valid email address.")
+  .transform(normalizeEmail);
+
+/** A password the user is choosing: the same rules the form and bcrypt enforce. */
+export const newPasswordSchema = z.string().superRefine((value, ctx) => {
+  const problem = passwordProblem(value);
+  if (problem) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem });
+  }
+});
+
+/** Existing passwords are only bounded to stop absurd payloads — never policed. */
+export const signInInputSchema = z.object({
+  email: authEmailSchema,
+  password: z
+    .string()
+    .min(1, "Enter your password.")
+    .max(1024, "That password is too long."),
+  next: z.string().max(NEXT_PATH_MAX_LENGTH).optional(),
+});
+
+export const signUpInputSchema = z.object({
+  email: authEmailSchema,
+  password: newPasswordSchema,
+  next: z.string().max(NEXT_PATH_MAX_LENGTH).optional(),
+});
+
+export const oauthInputSchema = z.object({
+  next: z.string().max(NEXT_PATH_MAX_LENGTH).optional(),
+});
+
+export const changePasswordInputSchema = z.object({
+  password: newPasswordSchema,
+});
 
 /** Only names from the category icon catalogue are accepted. */
 export const categoryIconSchema = z.string().refine(isCategoryIconName, "Unknown icon.");

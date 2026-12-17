@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   allowedEmails,
   AUTH_PATHS,
+  forwardedClientIp,
   isAuthPath,
   isEmailAllowed,
   isHostedDeployment,
@@ -11,8 +12,14 @@ import {
   isUnauthenticatedModeEnabled,
   LANDING_PATH,
   MARKETING_PATHS,
+  NEXT_PATH_MAX_LENGTH,
+  normalizeEmail,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  passwordProblem,
   PUBLIC_PATHS,
   safeNextPath,
+  shouldUseSecureCookies,
 } from "@/lib/auth-rules";
 
 afterEach(() => {
@@ -76,6 +83,65 @@ describe("safeNextPath", () => {
   it("keeps a nested path on this app", () => {
     expect(safeNextPath("/categories/abc")).toBe("/categories/abc");
     expect(safeNextPath("/settings")).toBe("/settings");
+  });
+
+  it("refuses a backslash anywhere in the path", () => {
+    expect(safeNextPath("/today\\..\\//evil.example.com")).toBe("/today");
+  });
+
+  it("refuses control characters that could split the Location header", () => {
+    expect(safeNextPath("/today\r\nSet-Cookie: x=1")).toBe("/today");
+    expect(safeNextPath("/today\u0000")).toBe("/today");
+  });
+
+  it("refuses an absurdly long next path", () => {
+    expect(safeNextPath("/" + "a".repeat(NEXT_PATH_MAX_LENGTH))).toBe("/today");
+  });
+});
+
+describe("password rules", () => {
+  it("accepts a password at the boundaries", () => {
+    expect(passwordProblem("a".repeat(PASSWORD_MIN_LENGTH))).toBeNull();
+    expect(passwordProblem("a".repeat(PASSWORD_MAX_LENGTH))).toBeNull();
+  });
+
+  it("rejects too short, too long and all-whitespace passwords", () => {
+    expect(passwordProblem("a".repeat(PASSWORD_MIN_LENGTH - 1))).toMatch(/at least/);
+    expect(passwordProblem("a".repeat(PASSWORD_MAX_LENGTH + 1))).toMatch(/at most/);
+    expect(passwordProblem("         ")).toMatch(/only spaces/);
+  });
+});
+
+describe("email normalisation", () => {
+  it("trims and lowercases before it reaches the auth service", () => {
+    expect(normalizeEmail("  Me@Example.COM  ")).toBe("me@example.com");
+  });
+});
+
+describe("session cookie flags", () => {
+  it("marks cookies Secure on a hosted deployment or an https canonical URL", () => {
+    expect(shouldUseSecureCookies({ VERCEL: "1" })).toBe(true);
+    expect(shouldUseSecureCookies({ VERCEL_ENV: "production" })).toBe(true);
+    expect(shouldUseSecureCookies({ NEXT_PUBLIC_APP_URL: "https://kairos.example.com" })).toBe(true);
+  });
+
+  it("keeps local http development working", () => {
+    expect(shouldUseSecureCookies({})).toBe(false);
+    expect(shouldUseSecureCookies({ NEXT_PUBLIC_APP_URL: "http://localhost:3000" })).toBe(false);
+  });
+});
+
+describe("client IP from a proxy header", () => {
+  it("takes the left-most address, trimming whitespace", () => {
+    expect(forwardedClientIp(" 203.0.113.7 , 10.0.0.1 ")).toBe("203.0.113.7");
+    expect(forwardedClientIp("2001:db8::1")).toBe("2001:db8::1");
+  });
+
+  it("rejects missing or implausible values", () => {
+    expect(forwardedClientIp(null)).toBeNull();
+    expect(forwardedClientIp("")).toBeNull();
+    expect(forwardedClientIp("not-an-ip")).toBeNull();
+    expect(forwardedClientIp("1.2.3.4" + "x".repeat(80))).toBeNull();
   });
 });
 
