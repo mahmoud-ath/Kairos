@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ArrowUp, Loader2, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { CategorySelect, GoalSelect } from "@/components/tasks/selects";
@@ -82,68 +82,86 @@ export function QuickAdd({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className={cn(
-        "flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2.5 shadow-sm",
-        className,
-      )}
-    >
-      <Plus className="ml-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <Input
-        ref={inputRef}
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        placeholder="Add a task…"
-        aria-label="New task title"
-        maxLength={TITLE_MAX_LENGTH}
-        className={cn(
-          "h-9 min-w-40 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0",
-          saving && "opacity-60",
-        )}
-      />
-
-      <div className="flex flex-wrap items-center gap-2">
+    <form onSubmit={handleSubmit} className={cn("flex flex-col gap-2", className)}>
+      <div className="relative">
+        <Plus
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
         <Input
-          type="date"
-          value={scheduledDate ?? ""}
-          aria-label="Planned date"
-          title="Planned date"
-          onChange={(event) => setScheduledDate(event.target.value || null)}
-          className="h-9 w-40 text-xs"
+          ref={inputRef}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="What needs to be done?"
+          aria-label="New task title"
+          maxLength={TITLE_MAX_LENGTH}
+          className={cn(
+            "h-11 rounded-xl bg-card pl-9 pr-12 text-base shadow-sm focus-visible:ring-1 md:text-sm",
+            saving && "opacity-60",
+          )}
         />
+        <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center">
+          <Button
+            type="submit"
+            size="icon"
+            className="h-8 w-8 rounded-lg"
+            aria-label="Add task"
+            title="Add task"
+            disabled={saving || title.trim().length === 0}
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ArrowUp className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      </div>
 
-        <CategorySelect
-          compact
-          value={categoryId}
-          onChange={setCategoryId}
-          categories={categories}
-          onCreate={onCreateCategory}
-          className="h-9 max-w-44"
-        />
+      <div className="grid gap-2 rounded-xl border border-border bg-card p-3 shadow-sm sm:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-1">
+          <label
+            htmlFor="quick-add-date"
+            className="text-[11px] font-medium text-muted-foreground"
+          >
+            Planned date
+          </label>
+          <Input
+            id="quick-add-date"
+            type="date"
+            value={scheduledDate ?? ""}
+            onChange={(event) => setScheduledDate(event.target.value || null)}
+            className="h-9 text-xs"
+          />
+        </div>
 
-        <GoalSelect
-          compact
-          value={goalId}
-          onChange={setGoalId}
-          goals={goals}
-          onCreate={onCreateGoal}
-          className="h-9 max-w-44"
-        />
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-[11px] font-medium text-muted-foreground">Category</span>
+          <CategorySelect
+            compact
+            value={categoryId}
+            onChange={setCategoryId}
+            categories={categories}
+            onCreate={onCreateCategory}
+            className="h-9 w-full text-xs"
+          />
+        </div>
 
-        <Button
-          type="submit"
-          size="sm"
-          className="h-9"
-          disabled={saving || title.trim().length === 0}
-        >
-          <Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-          {saving ? "Adding…" : "Add task"}
-        </Button>
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-[11px] font-medium text-muted-foreground">Goal</span>
+          <GoalSelect
+            compact
+            value={goalId}
+            onChange={setGoalId}
+            goals={goals}
+            onCreate={onCreateGoal}
+            className="h-9 w-full text-xs"
+          />
+        </div>
       </div>
 
       {error ? (
-        <p role="alert" className="w-full px-1 text-xs text-destructive">
+        <p role="alert" className="px-1 text-xs text-destructive">
           {error}
         </p>
       ) : null}
