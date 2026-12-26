@@ -2,12 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   ACTIVITY_RANGE_MAX_DAYS,
+  buildActivityOverlap,
   buildActivitySeries,
+  buildMomentum,
   buildScopeCounts,
+  buildWeekdayActivity,
+  buildWorkloadCounts,
   bucketActivityByWeek,
+  combineActivitySeries,
   completionPercentage,
   isHabitEvent,
   resolveActivityRange,
+  resolveStatisticsTab,
 } from "@/lib/stats";
 
 const DAYS = ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04"];
@@ -198,6 +204,139 @@ describe("activity range", () => {
   it("falls back to the preset when a date is not a real day", () => {
     const range = resolveActivityRange({ from: "2026-02-30", to: TODAY, range: "30" }, TODAY);
     expect(range.preset).toBe(30);
+  });
+});
+
+describe("momentum", () => {
+  const point = (date: string, completed: number) => ({ date, completed, reopened: 0 });
+
+  it("compares the current window with the previous one", () => {
+    const momentum = buildMomentum(
+      [point("2026-10-01", 2), point("2026-10-02", 0), point("2026-10-03", 3)],
+      [point("2026-09-24", 4), point("2026-09-25", 1)],
+    );
+    expect(momentum).toMatchObject({
+      completed: 5,
+      previousCompleted: 5,
+      delta: 0,
+      changePercent: 0,
+      averagePerDay: 1.67,
+      bestDay: { date: "2026-10-03", completed: 3 },
+      dayStreak: 1,
+    });
+  });
+
+  it("reports no percentage when the previous window was empty", () => {
+    const momentum = buildMomentum([point("2026-10-01", 4)], []);
+    expect(momentum.changePercent).toBeNull();
+    expect(momentum.delta).toBe(4);
+  });
+
+  it("keeps an in-progress today from breaking the streak", () => {
+    const momentum = buildMomentum(
+      [point("2026-10-01", 1), point("2026-10-02", 2), point("2026-10-03", 0)],
+      [],
+    );
+    expect(momentum.dayStreak).toBe(2);
+    expect(momentum.bestDay).toEqual({ date: "2026-10-02", completed: 2 });
+  });
+});
+
+describe("weekday activity", () => {
+  const points = [
+    { date: "2026-10-05", completed: 2, reopened: 0 }, // Monday
+    { date: "2026-10-11", completed: 4, reopened: 0 }, // Sunday
+    { date: "2026-10-12", completed: 1, reopened: 0 }, // Monday
+  ];
+
+  it("orders days by the account's week start", () => {
+    const mondayFirst = buildWeekdayActivity(points, 1);
+    expect(mondayFirst.map((day) => day.label)).toEqual([
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun",
+    ]);
+    expect(mondayFirst[0].completed).toBe(3);
+    expect(mondayFirst[6].completed).toBe(4);
+
+    const sundayFirst = buildWeekdayActivity(points, 0);
+    expect(sundayFirst[0].label).toBe("Sun");
+    expect(sundayFirst[0].completed).toBe(4);
+    expect(sundayFirst[1].label).toBe("Mon");
+    expect(sundayFirst[1].completed).toBe(3);
+  });
+});
+
+describe("workload counts", () => {
+  const TODAY = "2026-10-10";
+
+  it("counts overdue, due soon, unscheduled and pinned open work", () => {
+    const counts = buildWorkloadCounts(
+      [
+        { status: "TODO", scheduledDate: "2026-10-01", dueDate: null },
+        { status: "TODO", scheduledDate: null, dueDate: "2026-09-30" },
+        { status: "TODO", scheduledDate: null, dueDate: TODAY },
+        { status: "TODO", scheduledDate: null, dueDate: "2026-10-17" },
+        { status: "TODO", scheduledDate: null, dueDate: "2026-10-25" },
+        { status: "TODO", scheduledDate: null, dueDate: null, pinned: true },
+        { status: "DONE", scheduledDate: "2026-01-01", dueDate: "2026-01-01", pinned: true },
+      ],
+      TODAY,
+    );
+    expect(counts).toEqual({
+      overdue: 2,
+      dueToday: 1,
+      dueNext7Days: 1,
+      unscheduled: 1,
+      pinned: 1,
+    });
+  });
+});
+
+describe("task and habit correlation", () => {
+  const taskPoints = [
+    { date: "2026-10-01", completed: 2, reopened: 0 },
+    { date: "2026-10-02", completed: 0, reopened: 0 },
+    { date: "2026-10-03", completed: 1, reopened: 0 },
+    { date: "2026-10-04", completed: 0, reopened: 0 },
+  ];
+  const habitPoints = [
+    { date: "2026-10-01", completed: 1, reopened: 0 },
+    { date: "2026-10-02", completed: 2, reopened: 0 },
+    { date: "2026-10-03", completed: 0, reopened: 0 },
+    { date: "2026-10-04", completed: 0, reopened: 0 },
+  ];
+
+  it("pairs the two series on the same dates", () => {
+    expect(combineActivitySeries(taskPoints, habitPoints)).toEqual([
+      { date: "2026-10-01", tasks: 2, habits: 1 },
+      { date: "2026-10-02", tasks: 0, habits: 2 },
+      { date: "2026-10-03", tasks: 1, habits: 0 },
+      { date: "2026-10-04", tasks: 0, habits: 0 },
+    ]);
+  });
+
+  it("counts days with both, only tasks, only habits, and neither", () => {
+    expect(buildActivityOverlap(combineActivitySeries(taskPoints, habitPoints))).toEqual({
+      both: 1,
+      tasksOnly: 1,
+      habitsOnly: 1,
+      neither: 1,
+    });
+  });
+});
+
+describe("statistics tabs", () => {
+  it("resolves known tabs and falls back to the overview", () => {
+    expect(resolveStatisticsTab("tasks")).toBe("tasks");
+    expect(resolveStatisticsTab("habits")).toBe("habits");
+    expect(resolveStatisticsTab("goals")).toBe("goals");
+    expect(resolveStatisticsTab("junk")).toBe("overview");
+    expect(resolveStatisticsTab(undefined)).toBe("overview");
   });
 });
 

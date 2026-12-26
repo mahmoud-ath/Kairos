@@ -31,16 +31,20 @@ function chartData(points: readonly ActivityPoint[], today: string) {
 function ChartTooltip({
   active,
   payload,
+  completedLabel = "completed",
 }: {
   active?: boolean;
   payload?: Array<{ payload: ActivityPoint & { label: string } }>;
+  completedLabel?: string;
 }) {
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0].payload;
   return (
     <div className="rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs shadow-sm">
       <p className="font-medium">{point.label}</p>
-      <p className="text-muted-foreground">{point.completed} completed</p>
+      <p className="text-muted-foreground">
+        {point.completed} {completedLabel}
+      </p>
       {point.reopened > 0 ? (
         <p className="text-muted-foreground">{point.reopened} reopened</p>
       ) : null}
@@ -87,9 +91,12 @@ export function MiniActivityChart({
 export function ActivityBarChart({
   points,
   today,
+  completedLabel,
 }: {
   points: readonly ActivityPoint[];
   today: string;
+  /** Tooltip noun for the bar value; defaults to "completed". */
+  completedLabel?: string;
 }) {
   const data = chartData(points, today);
 
@@ -111,7 +118,10 @@ export function ActivityBarChart({
             axisLine={false}
             tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
           />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: "hsl(var(--accent))" }} />
+          <Tooltip
+            content={<ChartTooltip completedLabel={completedLabel} />}
+            cursor={{ fill: "hsl(var(--accent))" }}
+          />
           <Bar dataKey="completed" name="Completed" radius={[3, 3, 0, 0]}>
             {data.map((point) => (
               <Cell key={point.date} fill="hsl(var(--primary))" />

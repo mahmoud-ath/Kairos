@@ -1,0 +1,1702 @@
+{
+  "format": "kairos-backup",
+  "version": 6,
+  "exportedAt": "2026-12-26T09:00:00.000Z",
+  "data": {
+    "settings": {
+      "theme": "light",
+      "timezone": "Africa/Casablanca",
+      "weekStartsOn": 1
+    },
+    "categories": [
+      {
+        "id": "stcat-work-0001",
+        "name": "Test · Work",
+        "color": "#0ea5e9",
+        "icon": "Briefcase",
+        "position": 0,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      },
+      {
+        "id": "stcat-fitness-0002",
+        "name": "Test · Fitness",
+        "color": "#22c55e",
+        "icon": "Dumbbell",
+        "position": 1,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      },
+      {
+        "id": "stcat-learning-0003",
+        "name": "Test · Learning",
+        "color": "#8b5cf6",
+        "icon": "BookOpen",
+        "position": 2,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      },
+      {
+        "id": "stcat-home-0004",
+        "name": "Test · Home",
+        "color": "#f97316",
+        "icon": "Home",
+        "position": 3,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      }
+    ],
+    "goals": [
+      {
+        "id": "stgoal-health-01",
+        "name": "Stats Test – Health",
+        "color": "#22c55e",
+        "description": "Train three times a week and finish the 10k.",
+        "archived": false,
+        "weight": 3,
+        "position": 0,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      },
+      {
+        "id": "stgoal-website-02",
+        "name": "Stats Test – Launch website",
+        "color": "#0ea5e9",
+        "description": "Ship the new landing page by the end of the month.",
+        "archived": false,
+        "weight": 2,
+        "position": 1,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      },
+      {
+        "id": "stgoal-books-03",
+        "name": "Stats Test – Read 6 books",
+        "color": "#8b5cf6",
+        "description": "Read every evening instead of scrolling.",
+        "archived": false,
+        "weight": 2,
+        "position": 2,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      },
+      {
+        "id": "stgoal-archived-04",
+        "name": "Stats Test – Archived example",
+        "color": "#64748b",
+        "description": "An archived goal so the archive state has data.",
+        "archived": true,
+        "weight": 1,
+        "position": 3,
+        "createdAt": "2026-10-01T08:00:00.000Z"
+      }
+    ],
+    "habits": [
+      {
+        "id": "sthabit-run-001",
+        "title": "Stats Test – Morning run",
+        "categoryId": "stcat-fitness-0002",
+        "goalId": "stgoal-health-01",
+        "days": "1,3,5",
+        "paused": false,
+        "startDate": "2026-11-01",
+        "notes": null,
+        "position": 0,
+        "createdAt": "2026-11-01T08:00:00.000Z"
+      },
+      {
+        "id": "sthabit-read-002",
+        "title": "Stats Test – Read 20 pages",
+        "categoryId": "stcat-learning-0003",
+        "goalId": "stgoal-books-03",
+        "days": "0,1,2,3,4,5,6",
+        "paused": false,
+        "startDate": "2026-11-01",
+        "notes": null,
+        "position": 1,
+        "createdAt": "2026-11-01T08:00:00.000Z"
+      },
+      {
+        "id": "sthabit-inbox-003",
+        "title": "Stats Test – Inbox zero",
+        "categoryId": "stcat-work-0001",
+        "goalId": "stgoal-website-02",
+        "days": "1,2,3,4,5",
+        "paused": false,
+        "startDate": "2026-11-01",
+        "notes": null,
+        "position": 2,
+        "createdAt": "2026-11-01T08:00:00.000Z"
+      },
+      {
+        "id": "sthabit-stretch-004",
+        "title": "Stats Test – Evening stretch",
+        "categoryId": "stcat-fitness-0002",
+        "goalId": "stgoal-health-01",
+        "days": "0,1,2,3,4,5,6",
+        "paused": true,
+        "startDate": "2026-11-15",
+        "notes": null,
+        "position": 3,
+        "createdAt": "2026-11-15T08:00:00.000Z"
+      },
+      {
+        "id": "sthabit-water-005",
+        "title": "Stats Test – Drink water",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "days": "0,1,2,3,4,5,6",
+        "paused": false,
+        "startDate": "2026-11-01",
+        "notes": null,
+        "position": 4,
+        "createdAt": "2026-11-01T08:00:00.000Z"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "sttask-health-01",
+        "title": "Stats Test – Buy running shoes",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-fitness-0002",
+        "goalId": "stgoal-health-01",
+        "parentId": null,
+        "scheduledDate": "2026-11-03",
+        "dueDate": "2026-11-03",
+        "position": 0,
+        "pinned": false,
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-03T17:30:00.000Z",
+        "completedAt": "2026-11-03T17:30:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-health-02",
+        "title": "Stats Test – Run 5k three times",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-fitness-0002",
+        "goalId": "stgoal-health-01",
+        "parentId": null,
+        "scheduledDate": "2026-12-10",
+        "dueDate": "2026-12-12",
+        "position": 1,
+        "pinned": false,
+        "createdAt": "2026-11-05T09:00:00.000Z",
+        "updatedAt": "2026-12-12T19:00:00.000Z",
+        "completedAt": "2026-12-12T19:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-health-03",
+        "title": "Stats Test – Book the 10k race",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-fitness-0002",
+        "goalId": "stgoal-health-01",
+        "parentId": null,
+        "scheduledDate": "2026-12-28",
+        "dueDate": "2026-12-30",
+        "position": 2,
+        "pinned": false,
+        "createdAt": "2026-12-05T09:00:00.000Z",
+        "updatedAt": "2026-12-05T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-health-04",
+        "title": "Stats Test – Stretch after every run",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-fitness-0002",
+        "goalId": "stgoal-health-01",
+        "parentId": null,
+        "scheduledDate": "2026-12-26",
+        "dueDate": null,
+        "position": 3,
+        "pinned": false,
+        "createdAt": "2026-12-10T09:00:00.000Z",
+        "updatedAt": "2026-12-10T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-web-01",
+        "title": "Stats Test – Draft homepage copy",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-work-0001",
+        "goalId": "stgoal-website-02",
+        "parentId": null,
+        "scheduledDate": "2026-12-02",
+        "dueDate": "2026-12-03",
+        "position": 4,
+        "pinned": false,
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-12-03T15:00:00.000Z",
+        "completedAt": "2026-12-03T15:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-web-02",
+        "title": "Stats Test – Design hero section",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-work-0001",
+        "goalId": "stgoal-website-02",
+        "parentId": null,
+        "scheduledDate": "2026-12-08",
+        "dueDate": "2026-12-09",
+        "position": 5,
+        "pinned": false,
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-12-09T16:20:00.000Z",
+        "completedAt": "2026-12-09T16:20:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-web-02a",
+        "title": "Stats Test – Pick hero image",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-work-0001",
+        "goalId": "stgoal-website-02",
+        "parentId": "sttask-web-02",
+        "scheduledDate": null,
+        "dueDate": null,
+        "position": 0,
+        "pinned": false,
+        "createdAt": "2026-12-07T09:00:00.000Z",
+        "updatedAt": "2026-12-08T12:00:00.000Z",
+        "completedAt": "2026-12-08T12:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-web-03",
+        "title": "Stats Test – Build pricing page",
+        "notes": "Blocked until the copy is approved.",
+        "status": "TODO",
+        "categoryId": "stcat-work-0001",
+        "goalId": "stgoal-website-02",
+        "parentId": null,
+        "scheduledDate": "2026-12-20",
+        "dueDate": "2026-12-20",
+        "position": 6,
+        "pinned": false,
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "updatedAt": "2026-12-01T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-web-03a",
+        "title": "Stats Test – Add billing FAQ",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-work-0001",
+        "goalId": "stgoal-website-02",
+        "parentId": "sttask-web-03",
+        "scheduledDate": null,
+        "dueDate": null,
+        "position": 0,
+        "pinned": false,
+        "createdAt": "2026-12-18T09:00:00.000Z",
+        "updatedAt": "2026-12-18T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-web-04",
+        "title": "Stats Test – Publish release notes",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-work-0001",
+        "goalId": "stgoal-website-02",
+        "parentId": null,
+        "scheduledDate": "2026-12-29",
+        "dueDate": "2026-12-31",
+        "position": 7,
+        "pinned": false,
+        "createdAt": "2026-12-15T09:00:00.000Z",
+        "updatedAt": "2026-12-15T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-books-01",
+        "title": "Stats Test – Finish book 1",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-learning-0003",
+        "goalId": "stgoal-books-03",
+        "parentId": null,
+        "scheduledDate": "2026-11-15",
+        "dueDate": "2026-11-20",
+        "position": 8,
+        "pinned": false,
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-18T20:00:00.000Z",
+        "completedAt": "2026-11-18T20:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-books-02",
+        "title": "Stats Test – Finish book 2",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-learning-0003",
+        "goalId": "stgoal-books-03",
+        "parentId": null,
+        "scheduledDate": "2026-12-15",
+        "dueDate": "2026-12-20",
+        "position": 9,
+        "pinned": false,
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-12-19T21:00:00.000Z",
+        "completedAt": "2026-12-19T21:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-archived-01",
+        "title": "Stats Test – Archived task",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-home-0004",
+        "goalId": "stgoal-archived-04",
+        "parentId": null,
+        "scheduledDate": "2026-10-10",
+        "dueDate": "2026-10-10",
+        "position": 10,
+        "pinned": false,
+        "createdAt": "2026-10-01T09:00:00.000Z",
+        "updatedAt": "2026-10-10T12:00:00.000Z",
+        "completedAt": "2026-10-10T12:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-01",
+        "title": "Stats Test – Fix kitchen sink",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-18",
+        "dueDate": "2026-12-19",
+        "position": 11,
+        "pinned": false,
+        "createdAt": "2026-10-20T09:00:00.000Z",
+        "updatedAt": "2026-10-20T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-02",
+        "title": "Stats Test – Buy groceries",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-26",
+        "dueDate": "2026-12-26",
+        "position": 12,
+        "pinned": false,
+        "createdAt": "2026-12-20T09:00:00.000Z",
+        "updatedAt": "2026-12-20T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-03",
+        "title": "Stats Test – Call dentist",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": null,
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-30",
+        "dueDate": "2026-12-31",
+        "position": 13,
+        "pinned": false,
+        "createdAt": "2026-12-18T09:00:00.000Z",
+        "updatedAt": "2026-12-18T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-04",
+        "title": "Stats Test – Clean the garage",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": null,
+        "dueDate": null,
+        "position": 14,
+        "pinned": true,
+        "createdAt": "2026-10-15T09:00:00.000Z",
+        "updatedAt": "2026-10-15T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-05",
+        "title": "Stats Test – Reply to emails",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-work-0001",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-21",
+        "dueDate": "2026-12-21",
+        "position": 15,
+        "pinned": false,
+        "createdAt": "2026-12-20T09:00:00.000Z",
+        "updatedAt": "2026-12-23T10:00:00.000Z",
+        "completedAt": "2026-12-23T10:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-06",
+        "title": "Stats Test – Backup laptop",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-05",
+        "dueDate": "2026-12-05",
+        "position": 16,
+        "pinned": false,
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "updatedAt": "2026-12-05T18:00:00.000Z",
+        "completedAt": "2026-12-05T18:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-07",
+        "title": "Stats Test – Plan weekend trip",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2027-01-05",
+        "dueDate": "2027-01-10",
+        "position": 17,
+        "pinned": false,
+        "createdAt": "2026-12-22T09:00:00.000Z",
+        "updatedAt": "2026-12-22T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-08",
+        "title": "Stats Test – Fix leaking tap",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-12",
+        "dueDate": "2026-12-12",
+        "position": 18,
+        "pinned": false,
+        "createdAt": "2026-11-28T09:00:00.000Z",
+        "updatedAt": "2026-11-28T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-09",
+        "title": "Stats Test – Order new lamp",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": null,
+        "dueDate": "2026-12-29",
+        "position": 19,
+        "pinned": false,
+        "createdAt": "2026-12-24T09:00:00.000Z",
+        "updatedAt": "2026-12-24T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-10",
+        "title": "Stats Test – Journal for 10 minutes",
+        "notes": null,
+        "status": "TODO",
+        "categoryId": null,
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-26",
+        "dueDate": null,
+        "position": 20,
+        "pinned": false,
+        "createdAt": "2026-12-23T09:00:00.000Z",
+        "updatedAt": "2026-12-23T12:00:00.000Z",
+        "completedAt": null,
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-11",
+        "title": "Stats Test – Weekly review",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-work-0001",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-24",
+        "dueDate": "2026-12-24",
+        "position": 21,
+        "pinned": false,
+        "createdAt": "2026-12-23T09:00:00.000Z",
+        "updatedAt": "2026-12-24T17:00:00.000Z",
+        "completedAt": "2026-12-24T17:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-12",
+        "title": "Stats Test – Tidy inbox",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-work-0001",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-25",
+        "dueDate": "2026-12-25",
+        "position": 22,
+        "pinned": false,
+        "createdAt": "2026-12-24T09:00:00.000Z",
+        "updatedAt": "2026-12-25T10:00:00.000Z",
+        "completedAt": "2026-12-25T10:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-13",
+        "title": "Stats Test – Water plants",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-23",
+        "dueDate": "2026-12-23",
+        "position": 23,
+        "pinned": false,
+        "createdAt": "2026-12-22T09:00:00.000Z",
+        "updatedAt": "2026-12-23T08:00:00.000Z",
+        "completedAt": "2026-12-23T08:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-14",
+        "title": "Stats Test – Meal prep",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-22",
+        "dueDate": "2026-12-22",
+        "position": 24,
+        "pinned": false,
+        "createdAt": "2026-12-21T09:00:00.000Z",
+        "updatedAt": "2026-12-22T19:00:00.000Z",
+        "completedAt": "2026-12-22T19:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-15",
+        "title": "Stats Test – Deep clean kitchen",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-home-0004",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-11-10",
+        "dueDate": "2026-11-10",
+        "position": 25,
+        "pinned": false,
+        "createdAt": "2026-11-08T09:00:00.000Z",
+        "updatedAt": "2026-11-10T14:00:00.000Z",
+        "completedAt": "2026-11-10T14:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-16",
+        "title": "Stats Test – Update CV",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-work-0001",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-11-22",
+        "dueDate": "2026-11-22",
+        "position": 26,
+        "pinned": false,
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-22T16:00:00.000Z",
+        "completedAt": "2026-11-22T16:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      },
+      {
+        "id": "sttask-nogoal-17",
+        "title": "Stats Test – Read blog post",
+        "notes": null,
+        "status": "DONE",
+        "categoryId": "stcat-learning-0003",
+        "goalId": null,
+        "parentId": null,
+        "scheduledDate": "2026-12-15",
+        "dueDate": "2026-12-15",
+        "position": 27,
+        "pinned": false,
+        "createdAt": "2026-12-14T09:00:00.000Z",
+        "updatedAt": "2026-12-15T21:00:00.000Z",
+        "completedAt": "2026-12-15T21:00:00.000Z",
+        "habitId": null,
+        "habitDate": null
+      }
+    ],
+    "events": [
+      {
+        "id": "stevt-ead-002-2026-11-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-02T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-02\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-02T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-02\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-02T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-02\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-02T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-02\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-03",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-03T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-03\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-03",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-03T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-03\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-04",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-04T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-04\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-04",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-04T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-04\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-04",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-04T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-04\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-05",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-05T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-05\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-06",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-06T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-06\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-06",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-06T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-06\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-06",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-06T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-06\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-07",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-07T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-07\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-08",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-08T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-08\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-08",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-08T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-08\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-09",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-09T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-09\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-09",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-09T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-09\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-10",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-10T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-10\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-10",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-10T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-10\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-10",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-10T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-10\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-11",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-11T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-11\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-11",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-11T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-11\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-12",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-12T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-12\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-12",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-12T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-12\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-12",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-12T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-12\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-13",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-13T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-13\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-14",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-14T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-14\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-14",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-14T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-14\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-15",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-15T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-15\"}"
+      },
+      {
+        "id": "stevt-tch-004-2026-11-15",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-15T20:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-stretch-004\",\"habitDate\":\"2026-11-15\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-16",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-16T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-16\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-16",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-16T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-16\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-17",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-17T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-17\"}"
+      },
+      {
+        "id": "stevt-tch-004-2026-11-17",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-17T20:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-stretch-004\",\"habitDate\":\"2026-11-17\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-18T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-18\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-18T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-18\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-18T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-18\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-18T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-18\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-19",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-19T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-19\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-19",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-19T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-19\"}"
+      },
+      {
+        "id": "stevt-tch-004-2026-11-19",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-19T20:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-stretch-004\",\"habitDate\":\"2026-11-19\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-20",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-20T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-20\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-20",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-20T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-20\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-20",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-20T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-20\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-20",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-20T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-20\"}"
+      },
+      {
+        "id": "stevt-tch-004-2026-11-21",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-21T20:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-stretch-004\",\"habitDate\":\"2026-11-21\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-22",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-22T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-22\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-22",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-22T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-22\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-23",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-23T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-23\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-23",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-23T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-23\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-23",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-23T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-23\"}"
+      },
+      {
+        "id": "stevt-tch-004-2026-11-23",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-23T20:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-stretch-004\",\"habitDate\":\"2026-11-23\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-24",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-24T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-24\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-24",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-24T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-24\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-24",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-24T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-24\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-25",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-25T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-25\"}"
+      },
+      {
+        "id": "stevt-tch-004-2026-11-25",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-25T20:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-stretch-004\",\"habitDate\":\"2026-11-25\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-26",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-26T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-26\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-26",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-26T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-26\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-27",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-27T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-27\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-27",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-27T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-27\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-27",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-27T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-27\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-28",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-28T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-28\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-28",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-28T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-28\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-11-30",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-30T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-11-30\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-11-30",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-30T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-11-30\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-11-30",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-30T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-11-30\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-11-30",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-11-30T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-11-30\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-01",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-01T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-01\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-02T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-02\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-02T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-02\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-02T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-02\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-02",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-02T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-02\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-03",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-03T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-03\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-04",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-04T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-04\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-04",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-04T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-04\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-04",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-04T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-04\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-05",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-05T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-05\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-06",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-06T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-06\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-06",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-06T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-06\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-07",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-07T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-07\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-08",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-08T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-08\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-08",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-08T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-08\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-08",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-08T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-08\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-09",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-09T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-09\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-09",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-09T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-09\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-09",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-09T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-09\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-10",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-10T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-10\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-10",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-10T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-10\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-10",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-10T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-10\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-11",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-11T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-11\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-12",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-12T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-12\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-12",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-12T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-12\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-13",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-13T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-13\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-14",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-14T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-14\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-14",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-14T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-14\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-14",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-14T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-14\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-14",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-14T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-14\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-15",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-15T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-15\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-16",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-16T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-16\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-16",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-16T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-16\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-17",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-17T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-17\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-17",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-17T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-17\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-18T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-18\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-18T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-18\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-18T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-18\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-18",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-18T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-18\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-20",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-20T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-20\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-20",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-20T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-20\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-21",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-21T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-21\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-21",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-21T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-21\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-22",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-22T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-22\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-22",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-22T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-22\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-22",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-22T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-22\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-23",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-23T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-23\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-23",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-23T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-23\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-24",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-24T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-24\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-24",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-24T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-24\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-24",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-24T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-24\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-25",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-25T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-25\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-25",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-25T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-25\"}"
+      },
+      {
+        "id": "stevt-run-001-2026-12-25",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-25T07:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-run-001\",\"habitDate\":\"2026-12-25\"}"
+      },
+      {
+        "id": "stevt-box-003-2026-12-25",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-25T17:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-inbox-003\",\"habitDate\":\"2026-12-25\"}"
+      },
+      {
+        "id": "stevt-ead-002-2026-12-26",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-26T18:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-read-002\",\"habitDate\":\"2026-12-26\"}"
+      },
+      {
+        "id": "stevt-ter-005-2026-12-26",
+        "taskId": null,
+        "action": "completed",
+        "timestamp": "2026-12-26T09:00:00.000Z",
+        "metadata": "{\"habitId\":\"sthabit-water-005\",\"habitDate\":\"2026-12-26\"}"
+      },
+      {
+        "id": "stevt-health-01-1",
+        "taskId": "sttask-health-01",
+        "action": "completed",
+        "timestamp": "2026-11-03T17:30:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-health-01\"}"
+      },
+      {
+        "id": "stevt-health-02-1",
+        "taskId": "sttask-health-02",
+        "action": "completed",
+        "timestamp": "2026-12-12T19:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-health-02\"}"
+      },
+      {
+        "id": "stevt-web-01-1",
+        "taskId": "sttask-web-01",
+        "action": "completed",
+        "timestamp": "2026-12-03T15:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-web-01\"}"
+      },
+      {
+        "id": "stevt-web-02-1",
+        "taskId": "sttask-web-02",
+        "action": "completed",
+        "timestamp": "2026-12-09T16:20:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-web-02\"}"
+      },
+      {
+        "id": "stevt-books-01-1",
+        "taskId": "sttask-books-01",
+        "action": "completed",
+        "timestamp": "2026-11-18T20:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-books-01\"}"
+      },
+      {
+        "id": "stevt-books-02-1",
+        "taskId": "sttask-books-02",
+        "action": "completed",
+        "timestamp": "2026-12-19T21:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-books-02\"}"
+      },
+      {
+        "id": "stevt-archived-01-1",
+        "taskId": "sttask-archived-01",
+        "action": "completed",
+        "timestamp": "2026-10-10T12:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-archived-01\"}"
+      },
+      {
+        "id": "stevt-nogoal-05-1",
+        "taskId": "sttask-nogoal-05",
+        "action": "completed",
+        "timestamp": "2026-12-21T11:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-05\"}"
+      },
+      {
+        "id": "stevt-nogoal-05-2",
+        "taskId": "sttask-nogoal-05",
+        "action": "reopened",
+        "timestamp": "2026-12-22T09:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-05\"}"
+      },
+      {
+        "id": "stevt-nogoal-05-3",
+        "taskId": "sttask-nogoal-05",
+        "action": "completed",
+        "timestamp": "2026-12-23T10:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-05\"}"
+      },
+      {
+        "id": "stevt-nogoal-06-1",
+        "taskId": "sttask-nogoal-06",
+        "action": "completed",
+        "timestamp": "2026-12-05T18:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-06\"}"
+      },
+      {
+        "id": "stevt-nogoal-11-1",
+        "taskId": "sttask-nogoal-11",
+        "action": "completed",
+        "timestamp": "2026-12-24T17:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-11\"}"
+      },
+      {
+        "id": "stevt-nogoal-12-1",
+        "taskId": "sttask-nogoal-12",
+        "action": "completed",
+        "timestamp": "2026-12-25T10:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-12\"}"
+      },
+      {
+        "id": "stevt-nogoal-13-1",
+        "taskId": "sttask-nogoal-13",
+        "action": "completed",
+        "timestamp": "2026-12-23T08:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-13\"}"
+      },
+      {
+        "id": "stevt-nogoal-14-1",
+        "taskId": "sttask-nogoal-14",
+        "action": "completed",
+        "timestamp": "2026-12-22T19:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-14\"}"
+      },
+      {
+        "id": "stevt-nogoal-15-1",
+        "taskId": "sttask-nogoal-15",
+        "action": "completed",
+        "timestamp": "2026-11-10T14:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-15\"}"
+      },
+      {
+        "id": "stevt-nogoal-16-1",
+        "taskId": "sttask-nogoal-16",
+        "action": "completed",
+        "timestamp": "2026-11-22T16:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-16\"}"
+      },
+      {
+        "id": "stevt-nogoal-17-1",
+        "taskId": "sttask-nogoal-17",
+        "action": "completed",
+        "timestamp": "2026-12-15T21:00:00.000Z",
+        "metadata": "{\"taskId\":\"sttask-nogoal-17\"}"
+      }
+    ]
+  }
+}

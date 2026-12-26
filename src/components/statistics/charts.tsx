@@ -42,3 +42,21 @@ export const DonutLegend = dynamic(
   () => import("@/components/statistics/donut-chart").then((module) => module.DonutLegend),
   { ssr: false, loading: placeholder("h-16 w-full") },
 );
+
+/** Task completions vs habit check-ins on one timeline (overview). */
+export const CorrelationChart = dynamic(
+  () =>
+    import("@/components/statistics/correlation-chart").then(
+      (module) => module.CorrelationChart,
+    ),
+  { ssr: false, loading: placeholder("h-56 w-full") },
+);
+
+/** Stacked done/open bars per goal (goals tab and overview). */
+export const GoalProgressChart = dynamic(
+  () =>
+    import("@/components/statistics/goal-progress-chart").then(
+      (module) => module.GoalProgressChart,
+    ),
+  { ssr: false, loading: placeholder("h-56 w-full") },
+);
