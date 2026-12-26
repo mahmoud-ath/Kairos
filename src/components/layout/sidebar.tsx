@@ -2,13 +2,13 @@
 
 import {
   ChartNoAxesColumn,
-  LogOut,
   MoreHorizontal,
   Pencil,
   Plus,
-  Settings,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, startTransition } from "react";
@@ -19,7 +19,6 @@ import { CategoryDeleteDialog } from "@/components/categories/category-delete-di
 import { CategoryDialog } from "@/components/categories/category-dialog";
 import { KairosLogo } from "@/components/layout/kairos-logo";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { CategoryGlyph } from "@/components/taxonomy/category-glyph";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,10 +32,65 @@ import { useDroppable } from "@dnd-kit/core";
 import { categoryPath } from "@/lib/categories";
 import { NAME_MAX_LENGTH } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { CategoryDTO, ThemePreference } from "@/types/kairos";
-import { signOutAction } from "@/server/actions/auth";
-import { updateSettingsAction } from "@/server/actions/settings";
+import type { CategoryDTO } from "@/types/kairos";
 import { createCategoryAction } from "@/server/actions/taxonomy";
+
+/** The shared shape of a sidebar link: active tint, accent bar, icon, label. */
+function NavLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+  count,
+  centered = false,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  count?: number;
+  /** Center the icon and label instead of aligning them to the left edge. */
+  centered?: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      // No prefetch: every workspace route is dynamic, so a prefetch is a full
+      // server render (settings, categories, counters) against a remote
+      // database. See the note on the main nav below.
+      prefetch={false}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group/nav relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
+        centered && "justify-center",
+        active
+          ? "bg-sidebar-accent font-medium text-foreground"
+          : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary transition-opacity",
+          active ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <Icon
+        className={cn(
+          "h-4 w-4 shrink-0 transition-colors",
+          active ? "text-primary" : "text-muted-foreground group-hover/nav:text-foreground",
+        )}
+      />
+      <span className="truncate">{label}</span>
+      {count && count > 0 ? (
+        <span className="ml-auto shrink-0 text-xs tabular-nums">{count}</span>
+      ) : null}
+    </Link>
+  );
+}
 
 function CategoryRow({
   category,
@@ -59,11 +113,18 @@ function CategoryRow({
     <div
       ref={setNodeRef}
       className={cn(
-        "group/category flex items-center gap-1 rounded-md pr-1 transition-colors",
+        "group/category relative flex items-center gap-1 rounded-lg pr-1 transition-colors",
         isOver && "bg-primary/10 ring-1 ring-primary/40",
         active && "bg-sidebar-accent",
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary transition-opacity",
+          active ? "opacity-100" : "opacity-0",
+        )}
+      />
       <Link
         href={href}
         onClick={onNavigate}
@@ -71,7 +132,11 @@ function CategoryRow({
         // server render (settings, categories, counters) against a remote
         // database. See the note on the main nav below.
         prefetch={false}
-        className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 py-2 text-sm hover:bg-sidebar-accent focus-visible:bg-sidebar-accent"
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors hover:bg-sidebar-accent",
+          active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+        )}
       >
         <CategoryGlyph icon={category.icon} color={category.color} className="h-3.5 w-3.5" />
         <span className="truncate">{category.name}</span>
@@ -164,7 +229,7 @@ function QuickAddCategory() {
       <button
         type="button"
         onClick={startAdding}
-        className="mt-1 flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+        className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
       >
         <Plus className="h-4 w-4" />
         Add category
@@ -200,24 +265,190 @@ function QuickAddCategory() {
   );
 }
 
-export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { categories, counts, authEnabled } = useAppData();
-  const pathname = usePathname();
+/**
+ * One icon in the compact rail, with its label (and count) in a tooltip.
+ *
+ * The rail keeps the same active language as the full sidebar — tinted tile,
+ * accent bar, primary icon — and carries the count as a small badge because
+ * there is no room for a number beside a label.
+ */
+function RailIconLink({
+  href,
+  label,
+  icon: Icon,
+  count,
+  active,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  count?: number;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link
+          href={href}
+          onClick={onNavigate}
+          prefetch={false}
+          aria-label={label}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "relative grid h-10 w-10 place-items-center rounded-lg transition-colors",
+            active
+              ? "bg-sidebar-accent text-foreground"
+              : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary transition-opacity",
+              active ? "opacity-100" : "opacity-0",
+            )}
+          />
+          <Icon className={cn("h-4 w-4", active && "text-primary")} />
+          {count && count > 0 ? (
+            <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-sidebar-accent px-1 text-center text-[9px] font-semibold leading-4 tabular-nums text-foreground ring-1 ring-sidebar-border">
+              {count > 99 ? "99+" : count}
+            </span>
+          ) : null}
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent side="right">
+        {label}
+        {count && count > 0 ? ` · ${count}` : ""}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
-  /**
-   * The toggle already applied the theme; storing it means the choice follows
-   * the account into another browser instead of living only in this one.
-   */
-  async function persistTheme(next: ThemePreference) {
-    const result = await updateSettingsAction({ theme: next });
-    if (!result.ok) {
-      toast.error("Couldn't save the theme", { description: result.error });
-    }
-  }
+/** A category glyph in the rail: droppable, so drag-to-category still works. */
+function RailCategoryLink({
+  category,
+  active,
+}: {
+  category: CategoryDTO;
+  active: boolean;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: `category:${category.id}` });
+  const href = categoryPath(category.slug);
 
   return (
+    <div
+      ref={setNodeRef}
+      className={cn("rounded-lg", isOver && "bg-primary/10 ring-1 ring-primary/40")}
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Link
+            href={href}
+            prefetch={false}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "relative grid h-9 w-9 place-items-center rounded-lg transition-colors",
+              active ? "bg-sidebar-accent" : "hover:bg-sidebar-accent/70",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary transition-opacity",
+                active ? "opacity-100" : "opacity-0",
+              )}
+            />
+            <CategoryGlyph icon={category.icon} color={category.color} className="h-4 w-4" />
+          </Link>
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          {category.name}
+          {category.openTaskCount > 0 ? ` · ${category.openTaskCount}` : ""}
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}
+
+/**
+ * The compact rail (Settings → Layout → Compact rail):
+ *
+ * One column of icons with tooltips — the views, the categories, and Statistics
+ * pinned at the bottom — so the task list gets the width instead of the sidebar.
+ * The mobile drawer still shows the full list.
+ */
+export function SidebarRail({ onNavigate }: { onNavigate?: () => void }) {
+  const { categories, counts } = useAppData();
+  const pathname = usePathname();
+
+  return (
+    <div className="flex h-full min-h-0 flex-col items-center gap-1 py-3">
+      <Link
+        href="/today"
+        onClick={onNavigate}
+        prefetch={false}
+        aria-label="Kairos"
+        className="mb-1 grid h-9 w-9 shrink-0 place-items-center"
+      >
+        <KairosLogo className="h-6 w-6" label={null} />
+      </Link>
+
+      <nav aria-label="Views" className="flex shrink-0 flex-col items-center gap-0.5">
+        {NAV_ITEMS.map((item) => (
+          <RailIconLink
+            key={item.href}
+            href={item.href}
+            label={item.label}
+            icon={item.icon}
+            count={item.countKey ? counts[item.countKey] : 0}
+            active={pathname === item.href || (item.href === "/goals" && pathname.startsWith("/goals/"))}
+            onNavigate={onNavigate}
+          />
+        ))}
+      </nav>
+
+      <div className="my-1 h-px w-8 shrink-0 bg-sidebar-border" aria-hidden="true" />
+
+      <div className="sidebar-scroll flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto overscroll-contain">
+        {categories.map((category) => (
+          <RailCategoryLink
+            key={category.id}
+            category={category}
+            active={
+              pathname === categoryPath(category.slug) ||
+              pathname === `/categories/${category.id}`
+            }
+          />
+        ))}
+      </div>
+
+      <div className="mt-1 shrink-0 border-t border-sidebar-border pt-2">
+        <RailIconLink
+          href="/statistics"
+          label="Statistics"
+          icon={ChartNoAxesColumn}
+          active={pathname === "/statistics"}
+          onNavigate={onNavigate}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { categories, counts } = useAppData();
+  const pathname = usePathname();
+
+  return (
+    // The brand row and the views are fixed; only the categories list scrolls,
+    // and it does so inside its own pane — the header and the tabs never move.
+    // Settings and the theme switch live in the top bar; Statistics is pinned at
+    // the bottom of the sidebar and reads like every other sidebar link.
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-2.5 px-4 py-4">
+      {/* Brand */}
+      <div className="flex shrink-0 items-center gap-2.5 px-4 py-4">
         <KairosLogo className="h-6 w-6" label={null} />
         <p className="text-sm font-semibold tracking-tight">Kairos</p>
       </div>
@@ -230,36 +461,28 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           once, which is what exhausted Prisma's connection pool in production
           (`P2024`). Navigation still feels immediate — the route's skeleton from
           `(app)/loading.tsx` shows while the one render it needs happens. */}
-      <nav aria-label="Views" className="flex flex-col gap-0.5 px-3 pb-2">
+      <nav aria-label="Views" className="flex shrink-0 flex-col gap-0.5 px-2.5 pb-2">
         {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
           const count = item.countKey ? counts[item.countKey] : 0;
           return (
-            <Link
+            <NavLink
               key={item.href}
               href={item.href}
-              onClick={onNavigate}
-              prefetch={false}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
-                active && "bg-sidebar-accent font-medium text-foreground",
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{item.label}</span>
-              {count > 0 ? (
-                <span className="ml-auto shrink-0 text-xs tabular-nums">{count}</span>
-              ) : null}
-            </Link>
+              label={item.label}
+              icon={item.icon}
+              active={pathname === item.href || (item.href === "/goals" && pathname.startsWith("/goals/"))}
+              count={count}
+              onNavigate={onNavigate}
+            />
           );
         })}
       </nav>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-2">
-        <div className="flex items-center justify-between px-2 pb-1 pt-3">
-          <h2 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="mx-4 mb-1 h-px shrink-0 bg-sidebar-border" aria-hidden="true" />
+
+      <div className="sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-4">
+        <div className="flex items-center justify-between px-1.5 pb-1 pt-2">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
             Categories
           </h2>
         </div>
@@ -284,51 +507,18 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <QuickAddCategory />
       </div>
 
-      <div className="border-t border-sidebar-border px-3 py-3">
-        <div className="flex flex-col gap-0.5">
-          <Link
-            href="/statistics"
-            onClick={onNavigate}
-            prefetch={false}
-            aria-current={pathname === "/statistics" ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
-              pathname === "/statistics" && "bg-sidebar-accent font-medium text-foreground",
-            )}
-          >
-            <ChartNoAxesColumn className="h-4 w-4" />
-            Statistics
-          </Link>
-          <Link
-            href="/settings"
-            onClick={onNavigate}
-            prefetch={false}
-            aria-current={pathname === "/settings" ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
-              pathname === "/settings" && "bg-sidebar-accent font-medium text-foreground",
-            )}
-          >
-            <Settings className="h-4 w-4" />
-            Settings
-          </Link>
-        </div>
-        <div className="mt-3 flex items-center justify-between px-1">
-          <span className="text-[11px] text-muted-foreground">Theme</span>
-          <ThemeToggle onChange={(next) => void persistTheme(next)} />
-        </div>
-
-        {authEnabled ? (
-          <form action={signOutAction} className="mt-2">
-            <button
-              type="submit"
-              className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </button>
-          </form>
-        ) : null}
+      {/* Pinned below the scroll pane, so it is always one click away. It uses
+          the same `NavLink` as the views above, so its background, hover and
+          active state match the rest of the sidebar. */}
+      <div className="shrink-0 border-t border-sidebar-border px-2.5 py-2.5">
+        <NavLink
+          href="/statistics"
+          label="Statistics"
+          icon={ChartNoAxesColumn}
+          active={pathname === "/statistics"}
+          centered
+          onNavigate={onNavigate}
+        />
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ const OPTIONS: { value: ThemePreference; Icon: typeof Sun }[] = [
   { value: "system", Icon: Monitor },
 ];
 
-/** One control, three places: site header, sidebar, and the settings profile. */
+/** One control, three places: site header, the workspace top bar, and the settings profile. */
 export type ThemeToggleProps = {
   className?: string;
   /**

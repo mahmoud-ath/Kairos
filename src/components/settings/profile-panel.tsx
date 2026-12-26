@@ -1,18 +1,15 @@
 import { LogOut } from "lucide-react";
 
-import { FontScalePicker } from "@/components/settings/font-scale-picker";
 import { ProfileForm } from "@/components/settings/profile-form";
-import { ThemePicker } from "@/components/settings/theme-picker";
 import { Button } from "@/components/ui/button";
 import type { SettingsDTO } from "@/types/kairos";
 import { signOutAction } from "@/server/actions/auth";
 
 /**
- * Who you are, how you are greeted, and how the app looks.
+ * Who you are and how you are greeted (appearance has its own section).
  *
- * A Server Component: the interactive parts (the profile form, the theme
- * picker) are the only client islands, so the identity itself never has to
- * ship as JavaScript.
+ * A Server Component: the interactive profile form is the only client island,
+ * so the identity itself never has to ship as JavaScript.
  */
 export function ProfilePanel({
   settings,
@@ -60,23 +57,6 @@ export function ProfilePanel({
         authEnabled={authEnabled}
         completedCount={completedCount}
       />
-
-      <div className="border-t border-border pt-4">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-sm font-semibold">Appearance</h2>
-          <p className="text-xs text-muted-foreground">Saved to your account</p>
-        </div>
-        <ThemePicker />
-
-        <div className="mt-4 flex flex-col gap-2">
-          <p className="text-xs font-medium">Text size</p>
-          <FontScalePicker value={settings.fontScale} />
-          <p className="text-xs text-muted-foreground">
-            Scales the whole interface, not just text.
-          </p>
-        </div>
-
-      </div>
     </section>
   );
 }

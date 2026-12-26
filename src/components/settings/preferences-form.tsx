@@ -50,7 +50,10 @@ export function PreferencesForm({ settings }: { settings: SettingsDTO }) {
   }
 
   return (
-    <section className="flex flex-col gap-5 rounded-lg border border-border bg-card px-4 py-4">
+    <section
+      id="preferences"
+      className="flex scroll-mt-20 flex-col gap-5 rounded-lg border border-border bg-card px-4 py-4"
+    >
       <div>
         <h2 className="text-sm font-semibold">Dates</h2>
         <p className="text-xs text-muted-foreground">

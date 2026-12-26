@@ -13,6 +13,7 @@ import {
   Sparkles,
   SquarePen,
   SunMoon,
+  Target,
 } from "lucide-react";
 
 import {
@@ -28,6 +29,7 @@ const ICONS: Record<ShortcutId, typeof Search> = {
   "go-today": CalendarDays,
   "go-tasks": ListTodo,
   "go-magic": Sparkles,
+  "go-goals": Target,
   "go-completed": CircleCheckBig,
   "go-habits": Repeat,
   "go-notes": SquarePen,

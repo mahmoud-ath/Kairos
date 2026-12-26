@@ -12,9 +12,10 @@ import { DragProvider } from "@/components/dnd/drag-provider";
 import { AppTopbar } from "@/components/layout/app-topbar";
 import { FontScaleSync } from "@/components/layout/font-scale-sync";
 import { ShortcutProvider } from "@/components/layout/shortcut-provider";
-import { SidebarContent } from "@/components/layout/sidebar";
+import { SidebarContent, SidebarRail } from "@/components/layout/sidebar";
 import { ThemeSync } from "@/components/layout/theme-sync";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 /**
  * The app frame: sidebar, a top bar, the main workspace, and the page-level
@@ -56,8 +57,16 @@ export function AppShell({ data, children }: { data: AppData; children: ReactNod
               <FontScaleSync preferred={data.settings.fontScale} />
 
               <div className="flex min-h-screen w-full items-start overflow-x-clip">
-                <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-sidebar-border bg-sidebar lg:flex lg:flex-col">
-                  <SidebarContent />
+                {/* Two sidebar layouts, one preference (Settings → Layout):
+                    the full list, or the icon-only rail that leaves the width to
+                    the task list. The mobile drawer always shows the full list. */}
+                <aside
+                  className={cn(
+                    "sticky top-0 hidden h-screen shrink-0 border-r border-sidebar-border bg-sidebar lg:flex lg:flex-col",
+                    data.settings.navMode === "rail" ? "w-16" : "w-64",
+                  )}
+                >
+                  {data.settings.navMode === "rail" ? <SidebarRail /> : <SidebarContent />}
                 </aside>
 
                 <div className="flex min-w-0 flex-1 flex-col">

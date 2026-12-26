@@ -6,19 +6,21 @@
  *
  * Two shapes exist:
  *
- * - a **modifier combo**, written `["shift", "t"]` — Shift held plus a key;
+ * - a **modifier combo**, written `["shift", "t"]` (Shift + T) or
+ *   `["mod", "k"]` (⌘K on macOS, Ctrl+K elsewhere);
  * - a **sequence**, written `["g", "t"]` — one key, then another. The resolver
  *   still supports this, but the default table does not use it.
  *
  * `keyTokens` is the only thing that turns a keyboard event into tokens, because
- * `KeyboardEvent.key` alone cannot express Shift: Shift+T arrives as `"T"` and
- * normalises to `"t"`. Punctuation is the exception — `?` is already what
- * Shift+/ produces, so it is bound as a single token.
+ * `KeyboardEvent.key` alone cannot express the modifiers: Shift+T arrives as
+ * `"T"` and normalises to `"t"`. Punctuation is the exception — `?` is already
+ * what Shift+/ produces, so it is bound as a single token.
  */
 export type ShortcutId =
   | "go-today"
   | "go-tasks"
   | "go-magic"
+  | "go-goals"
   | "go-completed"
   | "go-habits"
   | "go-notes"
@@ -50,6 +52,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "go-today", keys: ["shift", "t"], label: "Today", group: "Go to" },
   { id: "go-tasks", keys: ["shift", "a"], label: "All Tasks", group: "Go to" },
   { id: "go-magic", keys: ["shift", "m"], label: "Magic Task", group: "Go to" },
+  { id: "go-goals", keys: ["shift", "g"], label: "Goals", group: "Go to" },
   { id: "go-completed", keys: ["shift", "c"], label: "Completed", group: "Go to" },
   { id: "go-habits", keys: ["shift", "h"], label: "Habits", group: "Go to" },
   { id: "go-notes", keys: ["shift", "n"], label: "Notes", group: "Go to" },
@@ -58,7 +61,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
 
   // Actions — one unmodified key. `t` and `Shift+T` are different bindings, so
   // toggling the theme does not navigate away.
-  { id: "search", keys: ["/"], label: "Filter tasks on this page", group: "Actions" },
+  { id: "search", keys: ["mod", "k"], label: "Search on this page", group: "Actions" },
   { id: "new-task", keys: ["n"], label: "New task", group: "Actions" },
   { id: "toggle-theme", keys: ["t"], label: "Switch theme", group: "Actions" },
   // `?` is Shift+/ on most layouts, but `event.key` already reports `?` — see
@@ -75,8 +78,14 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = ["Go to", "Actions"];
 /** Keys waiting for a follow-up, e.g. `["g"]` after pressing G. */
 export type Pending = readonly string[];
 
-/** Modifier tokens `keyTokens` can produce, in the order they are written. */
-export const MODIFIER_TOKENS = ["shift"] as const;
+/**
+ * Modifier tokens `keyTokens` can produce, in the order they are written.
+ *
+ * `mod` is the platform's command key — ⌘ on macOS, Ctrl everywhere else — so a
+ * single binding reads naturally on both without asking the table which OS it is
+ * running on.
+ */
+export const MODIFIER_TOKENS = ["mod", "shift"] as const;
 
 export function isModifierToken(token: string): boolean {
   return (MODIFIER_TOKENS as readonly string[]).includes(token);
@@ -90,14 +99,21 @@ export function normalizeKey(key: string): string {
 /**
  * The token(s) one key press contributes.
  *
- * Shift is named only when it produced a **letter**, because that is the only case
- * `KeyboardEvent.key` hides: `Shift+T` reports `"T"`, which normalises to the same
- * `"t"` as the unshifted key. For punctuation the shifted character already *is*
- * the key (`?`), and for named keys (`Escape`) the modifier is irrelevant — naming
- * it there would make `Shift+/` impossible to bind.
+ * A modifier is named only when it produced a **letter**, because that is the
+ * only case `KeyboardEvent.key` hides: `Shift+T` reports `"T"`, which normalises
+ * to the same `"t"` as the unshifted key. ⌘/Ctrl outranks Shift (⌘K is the search
+ * binding whether or not Shift is down). For punctuation the shifted character
+ * already *is* the key (`?`), and for named keys (`Escape`) the modifier is
+ * irrelevant — naming it there would make `Shift+/` impossible to bind.
  */
-export function keyTokens(event: { key: string; shiftKey?: boolean }): string[] {
+export function keyTokens(event: {
+  key: string;
+  shiftKey?: boolean;
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+}): string[] {
   const key = normalizeKey(event.key);
+  if ((event.metaKey || event.ctrlKey) && /^[a-z]$/.test(key)) return ["mod", key];
   if (event.shiftKey && /^[a-z]$/.test(key)) return ["shift", key];
   return [key];
 }
@@ -138,10 +154,17 @@ export function resolveShortcut(
 /**
  * Readable form for the help dialog.
  *
- * A combo reads `Shift + T`; a sequence reads `g then t`. The two are never mixed
- * in the table, but the helper handles both rather than assuming.
+ * A ⌘/Ctrl combo reads `⌘K` (the way every app writes it), a Shift combo reads
+ * `Shift + T`, and a sequence reads `g then t`. The two are never mixed in the
+ * table, but the helper handles both rather than assuming.
  */
 export function keysLabel(keys: readonly string[]): string {
+  if (keys.length > 0 && keys[0] === "mod") {
+    return `⌘${keys
+      .slice(1)
+      .map((token) => (isModifierToken(token) ? "" : token.toUpperCase()))
+      .join("")}`;
+  }
   if (keys.length > 0 && isModifierToken(keys[0])) {
     return keys
       .map((token) => (isModifierToken(token) ? "Shift" : token.toUpperCase()))

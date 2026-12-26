@@ -46,14 +46,34 @@ describe("turning a key event into tokens", () => {
 
   it("recognises a modifier token", () => {
     expect(isModifierToken("shift")).toBe(true);
+    expect(isModifierToken("mod")).toBe(true);
     expect(isModifierToken("t")).toBe(false);
+  });
+
+  it("names ⌘/Ctrl as mod when it produced a letter", () => {
+    expect(keyTokens({ key: "k", metaKey: true })).toEqual(["mod", "k"]);
+    expect(keyTokens({ key: "K", ctrlKey: true })).toEqual(["mod", "k"]);
+  });
+
+  it("prefers mod over shift when both are held", () => {
+    expect(keyTokens({ key: "K", metaKey: true, shiftKey: true })).toEqual(["mod", "k"]);
   });
 });
 
 describe("resolveShortcut", () => {
   it("runs a single-key shortcut immediately", () => {
-    expect(resolveShortcut([], "/").shortcut?.id).toBe("search");
     expect(resolveShortcut([], "n").shortcut?.id).toBe("new-task");
+  });
+
+  it("runs the ⌘K search binding from either platform's command key", () => {
+    expect(resolveShortcut([], keyTokens({ key: "k", metaKey: true })).shortcut?.id).toBe(
+      "search",
+    );
+    expect(resolveShortcut([], keyTokens({ key: "k", ctrlKey: true })).shortcut?.id).toBe(
+      "search",
+    );
+    // And a bare "k" is not a shortcut.
+    expect(resolveShortcut([], "k").shortcut).toBeNull();
   });
 
   it("keeps t usable on its own, even though Shift+T navigates", () => {
@@ -141,6 +161,7 @@ describe("the shortcut table", () => {
 describe("key labels", () => {
   it("describes a combo for the help dialog", () => {
     expect(keysLabel(["shift", "t"])).toBe("Shift + T");
+    expect(keysLabel(["mod", "k"])).toBe("⌘K");
     expect(keysLabel(["?"])).toBe("?");
   });
 

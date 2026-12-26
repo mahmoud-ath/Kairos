@@ -1,6 +1,6 @@
 "use client";
 
-import { DatabaseBackup, Download, Upload } from "lucide-react";
+import { ArrowUpDown, Download, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -102,10 +102,10 @@ export function TaskTransferMenu() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 text-muted-foreground"
-                  aria-label="Export or import tasks"
+                  className="h-8 w-8 rounded-full text-muted-foreground"
+                  aria-label="Export or import tasks (JSON)"
                 >
-                  <DatabaseBackup className="h-4 w-4" />
+                  <ArrowUpDown className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
@@ -136,7 +136,7 @@ export function TaskTransferMenu() {
             </DropdownMenu>
           </span>
         </TooltipTrigger>
-        <TooltipContent>Export / import tasks</TooltipContent>
+        <TooltipContent>Export / import tasks (JSON)</TooltipContent>
       </Tooltip>
 
       <input

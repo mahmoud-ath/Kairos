@@ -121,6 +121,28 @@
   }
 
   /*
+   * The sidebar is a single scroll region (see `SidebarContent`). A thin,
+   * low-contrast scrollbar keeps it unobtrusive instead of the bulky native one.
+   */
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--sidebar-border)) transparent;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--sidebar-border));
+    border-radius: 9999px;
+  }
+
+  /*
    * Motion. Small, purposeful, and always interruptible: entrances only, never
    * loops that compete with the task list. Everything is disabled below by the
    * global `prefers-reduced-motion` rule.

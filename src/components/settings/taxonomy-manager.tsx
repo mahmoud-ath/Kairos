@@ -22,7 +22,10 @@ export function TaxonomyManager({ categories }: { categories: readonly CategoryD
   const [deleting, setDeleting] = useState<CategoryDTO | null>(null);
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-border bg-card px-4 py-4">
+    <section
+      id="categories"
+      className="flex scroll-mt-20 flex-col gap-4 rounded-lg border border-border bg-card px-4 py-4"
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold">Categories</h2>
@@ -42,11 +45,19 @@ export function TaxonomyManager({ categories }: { categories: readonly CategoryD
           No categories yet. Create one here, from the sidebar, or while editing a task.
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+        <ul className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto rounded-md border border-border">
           {categories.map((category) => (
             <li key={category.id} className="flex items-center gap-3 px-3 py-2">
               <CategoryGlyph icon={category.icon} color={category.color} />
-              <span className="min-w-0 flex-1 truncate text-sm">{category.name}</span>
+              {/* Click the name to edit — one click instead of menu → Rename. */}
+              <button
+                type="button"
+                onClick={() => setEditing(category)}
+                title="Click to edit"
+                className="min-w-0 flex-1 truncate text-left text-sm hover:underline"
+              >
+                {category.name}
+              </button>
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                 {category.openTaskCount} open
               </span>

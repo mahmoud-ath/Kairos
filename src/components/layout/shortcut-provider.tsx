@@ -99,6 +99,9 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
       case "go-magic":
         router.push("/magic");
         break;
+      case "go-goals":
+        router.push("/goals");
+        break;
       case "go-completed":
         router.push("/completed");
         break;
@@ -139,7 +142,10 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      // ⌘/Ctrl take part in bindings (⌘K focuses the search box), so only Alt and
+      // key-repeat are rejected outright; an unbound modifier combo resolves to
+      // nothing and is left to the browser.
+      if (event.altKey || event.repeat) return;
 
       const key = normalizeKey(event.key);
 
@@ -199,13 +205,21 @@ export function ShortcutTrigger({ className }: { className?: string }) {
         <button
           type="button"
           onClick={openHelp}
-          aria-label="Keyboard shortcuts"
+          aria-label="Keyboard shortcuts (?)"
+          // The `?` keycap makes the shortcut readable at a glance instead of
+          // leaving an unlabelled keyboard icon to guess at.
           className={cn(
-            "grid h-7 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
+            "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
             className,
           )}
         >
-          <Keyboard className="h-4 w-4" aria-hidden="true" />
+          <Keyboard className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <kbd
+            aria-hidden="true"
+            className="rounded border border-border bg-background px-1 font-sans text-[10px] font-medium leading-4 text-muted-foreground"
+          >
+            ?
+          </kbd>
         </button>
       </TooltipTrigger>
       <TooltipContent>Keyboard shortcuts (?)</TooltipContent>

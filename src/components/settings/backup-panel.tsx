@@ -1,19 +1,9 @@
 "use client";
 
-import { AlertTriangle, RotateCcw, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,11 +13,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ExportDialog, type ExportCounts } from "@/components/settings/export-dialog";
 import { parseBackupText, type BackupSummary } from "@/lib/backup";
-import { importBackupAction, resetAllDataAction } from "@/server/actions/settings";
+import { importBackupAction } from "@/server/actions/settings";
 import type { CategoryDTO } from "@/types/kairos";
 
 /**
@@ -39,11 +27,9 @@ import type { CategoryDTO } from "@/types/kairos";
  * can never wipe the workspace.
  */
 export function BackupPanel({
-  taskCount,
   categories,
   exportCounts,
 }: {
-  taskCount: number;
   categories: CategoryDTO[];
   exportCounts: ExportCounts;
 }) {
@@ -51,9 +37,6 @@ export function BackupPanel({
   const [pending, setPending] = useState<{ json: string; summary: BackupSummary } | null>(null);
   const [errors, setErrors] = useState<string[] | null>(null);
   const [importing, setImporting] = useState(false);
-  const [resetOpen, setResetOpen] = useState(false);
-  const [resetPhrase, setResetPhrase] = useState("");
-  const [resetting, setResetting] = useState(false);
 
   async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -91,21 +74,11 @@ export function BackupPanel({
     });
   }
 
-  async function confirmReset() {
-    setResetting(true);
-    const result = await resetAllDataAction({ confirm: "RESET" });
-    setResetting(false);
-    if (!result.ok) {
-      toast.error(result.error);
-      return;
-    }
-    setResetOpen(false);
-    setResetPhrase("");
-    toast.success("All data deleted");
-  }
-
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-border bg-card px-4 py-4">
+    <section
+      id="backup"
+      className="flex scroll-mt-20 flex-col gap-4 rounded-lg border border-border bg-card px-4 py-4"
+    >
       <div>
         <h2 className="text-sm font-semibold">Backup &amp; data</h2>
         <p className="text-xs text-muted-foreground">
@@ -131,26 +104,6 @@ export function BackupPanel({
           className="hidden"
           onChange={handleFile}
         />
-      </div>
-
-      <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-        <div className="text-xs text-muted-foreground">
-          <p className="font-medium text-foreground">Reset all data</p>
-          <p>
-            Deletes all {taskCount} tasks, subtasks, habits, categories, notes and history, and
-            returns the settings to their defaults.
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-1 h-7 px-2 text-destructive hover:text-destructive"
-            onClick={() => setResetOpen(true)}
-          >
-            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            Reset everything
-          </Button>
-        </div>
       </div>
 
       {/* Import preview: the file is validated before anything is written. */}
@@ -239,43 +192,6 @@ export function BackupPanel({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete everything?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This deletes every task, subtask, category, label and event in your database and
-              resets the settings. Type <span className="font-mono font-medium">RESET</span> to
-              confirm.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="reset-confirmation" className="sr-only">
-              Type RESET to confirm
-            </Label>
-            <Input
-              id="reset-confirmation"
-              value={resetPhrase}
-              onChange={(event) => setResetPhrase(event.target.value)}
-              placeholder="RESET"
-              autoComplete="off"
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={resetting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={resetPhrase !== "RESET" || resetting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={(event) => {
-                event.preventDefault();
-                void confirmReset();
-              }}
-            >
-              {resetting ? "Deleting…" : "Delete all data"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </section>
   );
 }

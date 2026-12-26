@@ -18,7 +18,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Pin, Plus, SquarePen, Tag, X } from "lucide-react";
+import { GripVertical, Pin, Plus, Search, SquarePen, Tag, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -66,7 +66,7 @@ import {
  */
 export function NotesView({ initialNotes }: { initialNotes: NoteDTO[] }) {
   const { settings } = useAppData();
-  const { query, clear: clearFilter } = useSearch();
+  const { query, setQuery, clear: clearFilter } = useSearch();
   const router = useRouter();
 
   const [notes, setNotes] = useState<NoteDTO[]>(initialNotes);
@@ -346,6 +346,36 @@ export function NotesView({ initialNotes }: { initialNotes: NoteDTO[] }) {
           </button>
         )}
       </form>
+
+      {/* Search lives on this page: the top bar's filter box is for task views
+          only, and notes are not tasks. */}
+      <div className="relative w-full max-w-sm">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") clearFilter();
+          }}
+          placeholder="Search notes…"
+          aria-label="Search notes"
+          className="h-8 pl-8 pr-8 text-sm"
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={clearFilter}
+            aria-label="Clear search"
+            className="absolute right-1.5 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        ) : null}
+      </div>
 
       {/* Label filter: labels belong to notes only and never touch task views. */}
       {labelCounts.length > 0 ? (
