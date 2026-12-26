@@ -12,6 +12,7 @@ import {
 import { dateOnlyToDate } from "@/lib/dates";
 import { formatHabitDays, parseHabitDays } from "@/lib/habits";
 import { DEFAULT_CATEGORY_ICON, isCategoryIconName } from "@/lib/category-icons";
+import { clampGoalWeight, GOAL_COLORS } from "@/lib/goals";
 import { isNoteColor, addNoteLabels, normalizeNoteLabel } from "@/lib/notes";
 import { sanitizeNoteHtml } from "@/lib/note-format";
 import { scopedPrisma } from "@/server/db";
@@ -43,14 +44,16 @@ export async function exportBackup(
 ): Promise<BackupFile> {
   const scope = options.scope ?? "all";
   const prisma = scopedPrisma(userId);
-  const [settings, categoryRows, habitRows, noteRows, taskRows, eventRows] = await Promise.all([
-    getSettings(userId),
-    prisma.category.findMany({ orderBy: { position: "asc" } }),
-    prisma.habit.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
-    prisma.note.findMany({ orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }] }),
-    prisma.task.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
-    prisma.taskEvent.findMany({ orderBy: { timestamp: "asc" } }),
-  ]);
+  const [settings, categoryRows, goalRows, habitRows, noteRows, taskRows, eventRows] =
+    await Promise.all([
+      getSettings(userId),
+      prisma.category.findMany({ orderBy: { position: "asc" } }),
+      prisma.goal.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
+      prisma.habit.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
+      prisma.note.findMany({ orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }] }),
+      prisma.task.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
+      prisma.taskEvent.findMany({ orderBy: { timestamp: "asc" } }),
+    ]);
 
   const categoryById = new Map(categoryRows.map((category) => [category.id, category]));
   const categoryId = options.categoryId ?? null;
@@ -59,6 +62,7 @@ export async function exportBackup(
   }
 
   let categories = categoryRows;
+  let goals = goalRows;
   let habits = habitRows;
   let tasks = taskRows;
 
@@ -74,6 +78,13 @@ export async function exportBackup(
     );
     categories = categoryRows.filter((category) => category.id === categoryId);
     habits = habitRows.filter((habit) => habit.categoryId === categoryId);
+    const usedGoals = new Set(
+      tasks.map((task) => task.goalId).filter((id): id is string => Boolean(id)),
+    );
+    // A habit in this category can point at a goal even when no task does; keep
+    // that goal in the file so the habit's goal link survives the round-trip.
+    for (const habit of habits) if (habit.goalId) usedGoals.add(habit.goalId);
+    goals = goalRows.filter((goal) => usedGoals.has(goal.id));
   } else if (scope === "open") {
     const openParents = new Set(
       taskRows
@@ -89,6 +100,10 @@ export async function exportBackup(
         .filter((id): id is string => Boolean(id)),
     );
     categories = categoryRows.filter((category) => usedCategories.has(category.id));
+    const usedGoals = new Set(
+      tasks.map((task) => task.goalId).filter((id): id is string => Boolean(id)),
+    );
+    goals = goalRows.filter((goal) => usedGoals.has(goal.id));
     // An open-task export carries no generated habit instances, so it needs no
     // habit recipes either.
     habits = [];
@@ -120,6 +135,7 @@ export async function exportBackup(
       weekStartsOn: settings.weekStartsOn,
     },
     categories,
+    goals,
     habits,
     // Notes belong to the workspace as a whole, not to a category or a task
     // status, so only a full export carries them.
@@ -209,6 +225,46 @@ export async function importBackup(
       const mappedCategory = (id: string | null | undefined): string | null =>
         id ? (categoryIdMap.get(id) ?? null) : null;
 
+      // Goals are matched by id first, then by name — the same rule categories
+      // follow, so a partial file from another workspace keeps its goal links.
+      const goalIdMap = new Map<string, string>();
+      for (const goal of data.goals ?? []) {
+        const existing =
+          (await tx.goal.findUnique({ where: { id: goal.id } })) ??
+          (await tx.goal.findFirst({ where: { name: goal.name } }));
+        if (existing) {
+          await tx.goal.update({
+            where: { id: existing.id },
+            data: {
+              color: goal.color ?? existing.color,
+              description:
+                goal.description !== undefined
+                  ? goal.description || null
+                  : existing.description,
+              archived: goal.archived ?? existing.archived,
+              weight: clampGoalWeight(goal.weight ?? existing.weight),
+            },
+          });
+          goalIdMap.set(goal.id, existing.id);
+        } else {
+          await tx.goal.create({
+            data: {
+              id: goal.id,
+              userId,
+              name: goal.name,
+              color: goal.color ?? GOAL_COLORS[0],
+              description: goal.description || null,
+              archived: goal.archived ?? false,
+              weight: clampGoalWeight(goal.weight),
+              position: goal.position ?? 0,
+            },
+          });
+          goalIdMap.set(goal.id, goal.id);
+        }
+      }
+      const mappedGoal = (id: string | null | undefined): string | null =>
+        id ? (goalIdMap.get(id) ?? null) : null;
+
       // Habits before tasks: a generated task references its habit. An upsert
       // keeps an existing habit's row — and therefore its history — intact.
       for (const habit of data.habits ?? []) {
@@ -216,6 +272,7 @@ export async function importBackup(
           title: habit.title,
           notes: habit.notes ?? null,
           categoryId: mappedCategory(habit.categoryId),
+          goalId: mappedGoal(habit.goalId),
           days: formatHabitDays(parseHabitDays(habit.days)),
           position: habit.position ?? 0,
           paused: habit.paused ?? false,
@@ -264,9 +321,12 @@ export async function importBackup(
       const taskValues = (
         task: (typeof data.tasks)[number],
         categoryIdOverride?: string | null,
+        goalIdOverride?: string | null,
       ) => {
         const categoryId =
           categoryIdOverride !== undefined ? categoryIdOverride : mappedCategory(task.categoryId);
+        const goalId =
+          goalIdOverride !== undefined ? goalIdOverride : mappedGoal(task.goalId);
         // A link to a habit that is not in the file is dropped, so an older or
         // hand-edited backup imports as ordinary tasks instead of failing.
         const habitId = task.habitId && habitIds.has(task.habitId) ? task.habitId : null;
@@ -276,6 +336,7 @@ export async function importBackup(
           notes: task.notes ?? null,
           status: task.status,
           categoryId,
+          goalId,
           parentId: task.parentId ?? null,
           scheduledDate: task.scheduledDate ? dateOnlyToDate(task.scheduledDate) : null,
           dueDate: task.dueDate ? dateOnlyToDate(task.dueDate) : null,
@@ -293,13 +354,22 @@ export async function importBackup(
       const importTask = async (
         task: (typeof data.tasks)[number],
         categoryIdOverride?: string | null,
+        goalIdOverride?: string | null,
       ) => {
-        const values = taskValues(task, categoryIdOverride);
+        const values = taskValues(task, categoryIdOverride, goalIdOverride);
         // Upsert, never delete: re-importing the same file is a no-op, and an
         // import into a used workspace adds to it instead of replacing it.
         await tx.task.upsert({
           where: { id: task.id },
-          create: { id: task.id, userId, ...values },
+          create: {
+            id: task.id,
+            userId,
+            ...values,
+            // Preserve the original timestamps on creation so age-based
+            // statistics (oldest-open tasks, cycle time) survive a restore.
+            ...(task.createdAt ? { createdAt: new Date(task.createdAt) } : {}),
+            ...(task.updatedAt ? { updatedAt: new Date(task.updatedAt) } : {}),
+          },
           update: values,
         });
       };
@@ -309,11 +379,12 @@ export async function importBackup(
 
       for (const task of children) {
         const parent = task.parentId ? parentById.get(task.parentId) : undefined;
-        // Subtasks always inherit their parent's category.
+        // Subtasks always inherit their parent's category and goal.
         const inherited = parent
           ? mappedCategory(parent.categoryId)
           : mappedCategory(task.categoryId);
-        await importTask(task, inherited);
+        const inheritedGoal = parent ? mappedGoal(parent.goalId) : mappedGoal(task.goalId);
+        await importTask(task, inherited, inheritedGoal);
       }
 
       // History is append-only, so importing twice must not double it: skip an
@@ -380,6 +451,7 @@ export async function resetAllData(userId: string): Promise<void> {
     await tx.task.deleteMany();
     await tx.habit.deleteMany();
     await tx.note.deleteMany();
+    await tx.goal.deleteMany();
     await tx.category.deleteMany();
     // Devices go too: "start over" must not leave a phone receiving a reminder
     // about a workspace that has been emptied. A backup file never carries them,

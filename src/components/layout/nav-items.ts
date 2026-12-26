@@ -7,6 +7,7 @@ import {
   Repeat,
   Sparkles,
   SquarePen,
+  Target,
 } from "lucide-react";
 
 import type { ViewCounts } from "@/lib/views";
@@ -39,6 +40,8 @@ export const NAV_ITEMS: NavItem[] = [
   // Not a list of work but a way to stop choosing: it draws one open task from
   // the same pool All Tasks counts, so it carries no badge of its own.
   { href: "/magic", label: "Magic Task", icon: Sparkles },
+  // What the work is for: the goals themselves. Its weight is set on Magic Task.
+  { href: "/goals", label: "Goals", icon: Target },
   { href: "/completed", label: "Completed", icon: CircleCheckBig, countKey: "completed" },
   { href: "/habits", label: "Habits", icon: Repeat, countKey: "habits" },
   // Free-form notes: no counter, because a note is not work to finish.

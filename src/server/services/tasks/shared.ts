@@ -54,6 +54,14 @@ export async function assertCategoryExists(
   if (!category) throw new ServiceError("That category no longer exists.");
 }
 
+export async function assertGoalExists(db: ScopedTx, goalId: string): Promise<void> {
+  const goal = await db.goal.findUnique({
+    where: { id: goalId },
+    select: { id: true },
+  });
+  if (!goal) throw new ServiceError("That goal no longer exists.");
+}
+
 export async function nextSiblingPosition(
   db: ScopedTx,
   parentId: string | null,

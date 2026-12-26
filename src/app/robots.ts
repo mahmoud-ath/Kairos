@@ -34,6 +34,7 @@ export default function robots(): MetadataRoute.Robots {
           "/today",
           "/tasks",
           "/magic",
+          "/goals",
           "/completed",
           "/categories",
           "/statistics",

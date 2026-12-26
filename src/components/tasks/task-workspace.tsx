@@ -41,6 +41,7 @@ import { TaskToolbar } from "@/components/tasks/task-toolbar";
 import { Button } from "@/components/ui/button";
 import { applyFilters, hasActiveFilters } from "@/lib/filters";
 import { categoryFilterLabel } from "@/lib/categories";
+import { goalFilterLabel, goalKey, UNASSIGNED_GOAL_ID } from "@/lib/goals";
 import {
   buildSections,
   COMPLETED_PAGE_SIZE,
@@ -52,6 +53,7 @@ import {
 import type {
   ActionResult,
   CategoryDTO,
+  GoalDTO,
   SubtaskDTO,
   TaskDTO,
 } from "@/types/kairos";
@@ -65,6 +67,7 @@ import {
   undoDeleteTaskAction,
   updateTaskAction,
 } from "@/server/actions/tasks";
+import { createGoalAction } from "@/server/actions/goals";
 import { createCategoryAction } from "@/server/actions/taxonomy";
 
 export type TaskWorkspaceProps = {
@@ -92,7 +95,7 @@ export function TaskWorkspace({
   emptyDescription,
   showCategory,
 }: TaskWorkspaceProps) {
-  const { categories, today, counts, settings } = useAppData();
+  const { categories, goals, today, counts, settings } = useAppData();
   const { handlers } = useDragRegistry();
   const dragState = useDragState();
   const panel = usePanelState();
@@ -103,18 +106,23 @@ export function TaskWorkspace({
   // not follow the reader into another view. `scope` changes when a different
   // page renders this component, which resets it.
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  // Same rule as the category filter: it belongs to this page and must not
+  // follow the reader into another view.
+  const [goalFilter, setGoalFilter] = useState<string | null>(null);
   const scopeKey = scope.kind === "category" ? `${scope.kind}:${scope.categoryId}` : scope.kind;
   useEffect(() => {
     setCategoryFilter(null);
+    setGoalFilter(null);
   }, [scopeKey]);
   const filters = useMemo(
-    () => ({ query, categoryId: categoryFilter }),
-    [query, categoryFilter],
+    () => ({ query, categoryId: categoryFilter, goalId: goalFilter }),
+    [query, categoryFilter, goalFilter],
   );
   const filtering = hasActiveFilters(filters);
   const clearFilters = useCallback(() => {
     clearFilter();
     setCategoryFilter(null);
+    setGoalFilter(null);
   }, [clearFilter]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -159,6 +167,18 @@ export function TaskWorkspace({
     [categories],
   );
   const selectedCategoryLabel = categoryFilterLabel(categoryFilter, categories);
+  const selectedGoalLabel = goalFilterLabel(goalFilter, goals);
+
+  // Open tasks per goal bucket, for the goal filter's option labels.
+  const goalCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const task of scopedTasks) {
+      if (task.status !== "TODO") continue;
+      const key = goalKey(task.goalId);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
+  }, [scopedTasks]);
 
   // The section list is what the reader sees. In the Completed view it holds the
   // whole history, so it is sliced by page before rendering; All Tasks narrows
@@ -192,7 +212,7 @@ export function TaskWorkspace({
   // A new filter or view starts at the first page again.
   useEffect(() => {
     setPage(1);
-  }, [scopeKey, query, categoryFilter]);
+  }, [scopeKey, query, categoryFilter, goalFilter]);
 
   const selectedTask = useMemo(
     () => optimisticTasks.find((task) => task.id === selectedId) ?? null,
@@ -289,6 +309,7 @@ export function TaskWorkspace({
     if (patch.title !== undefined) input.title = patch.title;
     if (patch.notes !== undefined) input.notes = patch.notes;
     if (patch.categoryId !== undefined) input.categoryId = patch.categoryId;
+    if (patch.goalId !== undefined) input.goalId = patch.goalId;
     if (patch.scheduledDate !== undefined) input.scheduledDate = patch.scheduledDate;
     if (patch.dueDate !== undefined) input.dueDate = patch.dueDate;
     if (patch.status !== undefined) input.status = patch.status;
@@ -328,6 +349,33 @@ export function TaskWorkspace({
     // The sidebar lists categories from the app layout — refresh it as well.
     startTransition(() => router.refresh());
     return result.data;
+  }
+
+  /** Quick creation from any goal picker (quick-add or the details panel). */
+  async function handleCreateGoal(name: string): Promise<GoalDTO | null> {
+    const result = await createGoalAction({ name });
+    if (!result.ok || !result.data) {
+      toast.error("Couldn't create the goal", {
+        description: result.ok ? "Please try again." : result.error,
+      });
+      return null;
+    }
+    toast.success(`Goal “${result.data.name}” created`);
+    startTransition(() => router.refresh());
+    // Return the full DTO so the picker can select it straight away.
+    return {
+      id: result.data.id,
+      name: result.data.name,
+      slug: result.data.slug,
+      color: "#22c55e",
+      description: null,
+      archived: false,
+      weight: 1,
+      position: 0,
+      openTaskCount: 0,
+      taskCount: 0,
+      createdAt: new Date().toISOString(),
+    };
   }
 
   function handleAddSubtask(parentId: string, title: string) {
@@ -426,6 +474,7 @@ export function TaskWorkspace({
       notes: null,
       status: subtask.status,
       categoryId: parent.categoryId,
+      goalId: parent.goalId,
       parentId: null,
       scheduledDate: scheduledDate !== undefined ? scheduledDate : parent.scheduledDate,
       dueDate: null,
@@ -479,6 +528,7 @@ export function TaskWorkspace({
       notes: snapshot.notes,
       status: snapshot.status,
       categoryId: snapshot.categoryId,
+      goalId: snapshot.goalId,
       scheduledDate: snapshot.scheduledDate,
       dueDate: snapshot.dueDate,
       position: snapshot.position,
@@ -520,6 +570,7 @@ export function TaskWorkspace({
       notes: null,
       status: "TODO",
       categoryId: values.categoryId,
+      goalId: values.goalId,
       parentId: null,
       scheduledDate: values.scheduledDate,
       dueDate: null,
@@ -539,6 +590,7 @@ export function TaskWorkspace({
           id: optimisticTask.id,
           title: values.title,
           categoryId: values.categoryId,
+          goalId: values.goalId,
           scheduledDate: values.scheduledDate,
         });
         if (!result.ok) {
@@ -793,10 +845,13 @@ export function TaskWorkspace({
         <div className="mt-4 flex flex-col gap-3">
           <QuickAdd
             categories={categories}
+            goals={goals}
             defaultCategoryId={defaultCategoryId(scope)}
+            defaultGoalId={goalFilter && goalFilter !== UNASSIGNED_GOAL_ID ? goalFilter : null}
             defaultScheduledDate={defaultScheduledDate(scope, today)}
             onSubmit={handleQuickAdd}
             onCreateCategory={handleCreateCategory}
+            onCreateGoal={handleCreateGoal}
           />
 
           <TaskToolbar
@@ -818,6 +873,12 @@ export function TaskWorkspace({
                   }
                 : undefined
             }
+            goalFilter={{
+              value: goalFilter,
+              goals,
+              counts: goalCounts,
+              onChange: setGoalFilter,
+            }}
           />
         </div>
 
@@ -830,6 +891,7 @@ export function TaskWorkspace({
               selectedId={selectedId}
               categories={categories}
               categoryNames={categoryNames}
+              goals={goals}
               showCategory={showCategory}
               sortable={section.kind !== "completed"}
               nestTargetId={nestTargetId}
@@ -858,13 +920,19 @@ export function TaskWorkspace({
                     ? `No tasks on this page match “${query.trim()}”`
                     : selectedCategoryLabel
                       ? `No tasks in ${selectedCategoryLabel}`
-                      : emptyTitle
+                      : selectedGoalLabel
+                        ? `No tasks in ${selectedGoalLabel}`
+                        : emptyTitle
                 }
                 description={
                   filtering
                     ? query.trim()
                       ? "The filter only looks at the tasks in this view. Clear it to see them all."
-                      : "This view has no tasks in that category. Clear the filter to see everything."
+                      : selectedCategoryLabel
+                        ? "This view has no tasks in that category. Clear the filter to see everything."
+                        : selectedGoalLabel
+                          ? "This view has no tasks in that goal. Clear the filter to see everything."
+                          : "Clear the filter to see everything."
                     : emptyDescription
                 }
                 onClearFilter={filtering ? clearFilters : undefined}
@@ -887,10 +955,12 @@ export function TaskWorkspace({
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
         categories={categories}
+        goals={goals}
         parentOptions={parentOptions}
         timeZone={settings.timezone}
         focusTarget={focusTarget}
         onCreateCategory={handleCreateCategory}
+        onCreateGoal={handleCreateGoal}
         onPatch={(taskId, patch) => {
           handlePatchTask(taskId, patch);
           return Promise.resolve({ ok: true });

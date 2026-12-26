@@ -16,7 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { UNCATEGORIZED_ID } from "@/lib/categories";
 import { UNCATEGORIZED_LABEL } from "@/lib/constants";
-import type { CategoryDTO } from "@/types/kairos";
+import { UNASSIGNED_GOAL_ID } from "@/lib/goals";
+import type { CategoryDTO, GoalDTO } from "@/types/kairos";
 
 /**
  * The view header: a summary line, an optional category filter and
@@ -41,6 +42,7 @@ export function TaskToolbar({
   clearCompletedScope,
   onClearCompleted,
   categoryFilter,
+  goalFilter,
 }: {
   /** True while any filter is narrowing the list. */
   filtering: boolean;
@@ -59,6 +61,14 @@ export function TaskToolbar({
     value: string | null;
     categories: readonly CategoryDTO[];
     /** Open-task counts per category key, including `UNCATEGORIZED_ID`. */
+    counts: Record<string, number>;
+    onChange: (value: string | null) => void;
+  };
+  /** Goal narrowing, offered in every task view. */
+  goalFilter?: {
+    value: string | null;
+    goals: readonly GoalDTO[];
+    /** Open-task counts per goal key, including `UNASSIGNED_GOAL_ID`. */
     counts: Record<string, number>;
     onChange: (value: string | null) => void;
   };
@@ -120,6 +130,27 @@ export function TaskToolbar({
               ))}
               <option value={UNCATEGORIZED_ID}>
                 {UNCATEGORIZED_LABEL} ({categoryFilter.counts[UNCATEGORIZED_ID] ?? 0})
+              </option>
+            </select>
+          ) : null}
+
+          {goalFilter ? (
+            <select
+              aria-label="Filter by goal"
+              value={goalFilter.value ?? ""}
+              onChange={(event) =>
+                goalFilter.onChange(event.target.value === "" ? null : event.target.value)
+              }
+              className="h-8 max-w-48 rounded-md border border-border bg-background px-2 text-xs transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">All goals</option>
+              {goalFilter.goals.map((goal) => (
+                <option key={goal.id} value={goal.id}>
+                  {goal.name} ({goalFilter.counts[goal.id] ?? 0})
+                </option>
+              ))}
+              <option value={UNASSIGNED_GOAL_ID}>
+                No goal ({goalFilter.counts[UNASSIGNED_GOAL_ID] ?? 0})
               </option>
             </select>
           ) : null}

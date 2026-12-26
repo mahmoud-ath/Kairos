@@ -28,6 +28,7 @@ export function serializeTask(task: TaskWithRelations): TaskDTO {
     notes: task.notes,
     status: task.status as TaskStatus,
     categoryId: task.categoryId,
+    goalId: task.goalId,
     parentId: task.parentId,
     scheduledDate: task.scheduledDate ? dateToDateOnly(task.scheduledDate) : null,
     dueDate: task.dueDate ? dateToDateOnly(task.dueDate) : null,

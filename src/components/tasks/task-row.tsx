@@ -16,6 +16,7 @@ import {
   Pin,
   Plus,
   Repeat,
+  Target,
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -39,7 +40,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { addDays } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import type { CategoryDTO, TaskDTO } from "@/types/kairos";
+import type { CategoryDTO, GoalDTO, TaskDTO } from "@/types/kairos";
 
 export type RowCallbacks = {
   onOpen: (taskId: string) => void;
@@ -65,6 +66,7 @@ type TaskRowProps = RowCallbacks & {
   today: string;
   selected: boolean;
   categories: readonly CategoryDTO[];
+  goals?: readonly GoalDTO[];
   categoryName?: string | null;
   /** Highlighted because a drag would nest the dragged task under this one. */
   nestTarget?: boolean;
@@ -360,6 +362,7 @@ export function TaskRow({
   today,
   selected,
   categories,
+  goals,
   categoryName,
   nestTarget,
   ...callbacks
@@ -392,6 +395,7 @@ export function TaskRow({
 
   const done = task.status === "DONE";
   const category = categories.find((item) => item.id === task.categoryId) ?? null;
+  const goal = goals?.find((item) => item.id === task.goalId) ?? null;
   const doneSubtasks = task.subtasks.filter((subtask) => subtask.status === "DONE").length;
   const overdue =
     !done &&
@@ -505,6 +509,16 @@ export function TaskRow({
                   />
                 )}
                 {categoryName}
+              </span>
+            ) : null}
+            {goal ? (
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium"
+                style={{ backgroundColor: `${goal.color}1f`, color: goal.color }}
+                title={`Goal: ${goal.name}`}
+              >
+                <Target className="h-3 w-3" aria-hidden="true" />
+                {goal.name}
               </span>
             ) : null}
             {task.subtasks.length > 0 ? (

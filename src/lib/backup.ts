@@ -17,11 +17,14 @@
  *        the reader what the file is.
  *  - v5: pinned tasks (`pinned`) and standalone `notes`. Both optional, so files
  *        written before they existed still import unchanged.
+ *  - v6: goals (`goals`) and the goal link on a task (`goalId`). Both optional,
+ *        so v1–v5 files still import unchanged (their tasks simply have no goal).
  */
 
 import { z } from "zod";
 
 import { DATE_ONLY_PATTERN, isValidDateOnly, isValidTimeZone } from "@/lib/dates";
+import { GOAL_DESCRIPTION_MAX_LENGTH } from "@/lib/goals";
 import {
   NAME_MAX_LENGTH,
   NOTE_CONTENT_MAX_LENGTH,
@@ -33,8 +36,8 @@ import {
 } from "@/lib/constants";
 
 export const BACKUP_FORMAT = "kairos-backup";
-export const BACKUP_VERSION = 5;
-export const SUPPORTED_BACKUP_VERSIONS = [1, 2, 3, 4, 5] as const;
+export const BACKUP_VERSION = 6;
+export const SUPPORTED_BACKUP_VERSIONS = [1, 2, 3, 4, 5, 6] as const;
 
 const dateOnly = z
   .string()
@@ -65,6 +68,8 @@ export const backupTaskSchema = z.object({
   notes: z.string().max(NOTES_MAX_LENGTH).nullable().optional(),
   status: z.enum(["TODO", "DONE"]),
   categoryId: z.string().max(64).nullable().optional(),
+  /** v6: the goal this task serves. */
+  goalId: z.string().max(64).nullable().optional(),
   parentId: z.string().max(64).nullable().optional(),
   scheduledDate: nullableDateOnly.optional(),
   dueDate: nullableDateOnly.optional(),
@@ -81,11 +86,27 @@ export const backupTaskSchema = z.object({
   priority: z.string().max(16).optional(),
 });
 
+/** v6: a goal, and the weight it gives its tasks in Magic Task. */
+export const backupGoalSchema = z.object({
+  id: z.string().min(1).max(64),
+  name: z.string().min(1).max(NAME_MAX_LENGTH),
+  color: z.string().min(1).max(32).optional(),
+  /** The goal's "why" note. Optional so files written before it still import. */
+  description: z.string().max(GOAL_DESCRIPTION_MAX_LENGTH).nullable().optional(),
+  /** Put-away flag; absent means active. */
+  archived: z.boolean().optional(),
+  weight: z.number().int().optional(),
+  position: z.number().int().optional(),
+  createdAt: timestamp.optional(),
+});
+
 export const backupHabitSchema = z.object({
   id: z.string().min(1).max(64),
   title: z.string().min(1).max(TITLE_MAX_LENGTH),
   notes: z.string().max(NOTES_MAX_LENGTH).nullable().optional(),
   categoryId: z.string().max(64).nullable().optional(),
+  /** The long-term goal this habit contributes to, when linked. */
+  goalId: z.string().max(64).nullable().optional(),
   /** Weekday numbers, comma separated. Sanitised on import. */
   days: z.string().max(32).optional(),
   position: z.number().int().optional(),
@@ -147,6 +168,8 @@ export const backupDataSchema = z.object({
   habits: z.array(backupHabitSchema).max(1000).optional(),
   /** v5. Only a full export carries notes; older files simply have none. */
   notes: z.array(backupNoteSchema).max(50000).optional(),
+  /** v6. Absent in older files, which simply have no goals. */
+  goals: z.array(backupGoalSchema).max(500).optional(),
   /** Legacy (v1): ignored, reported as a warning. */
   labels: z.array(z.unknown()).max(5000).optional(),
   taskLabels: z.array(z.unknown()).max(200000).optional(),
@@ -162,6 +185,7 @@ export const backupFileSchema = z.object({
     z.literal(3),
     z.literal(4),
     z.literal(5),
+    z.literal(6),
   ]),
   exportedAt: timestamp.optional(),
   data: backupDataSchema,
@@ -170,6 +194,7 @@ export const backupFileSchema = z.object({
 export type BackupFile = z.infer<typeof backupFileSchema>;
 export type BackupTask = z.infer<typeof backupTaskSchema>;
 export type BackupCategory = z.infer<typeof backupCategorySchema>;
+export type BackupGoal = z.infer<typeof backupGoalSchema>;
 export type BackupHabit = z.infer<typeof backupHabitSchema>;
 export type BackupNote = z.infer<typeof backupNoteSchema>;
 export type BackupEvent = z.infer<typeof backupEventSchema>;
@@ -185,6 +210,7 @@ export type BackupSummary = {
   subtasks: number;
   completedTasks: number;
   categories: number;
+  goals: number;
   habits: number;
   notes: number;
   events: number;
@@ -241,10 +267,21 @@ export function validateBackup(raw: unknown): BackupValidation {
     categoryIds.add(category.id);
   }
 
+  const goalIds = new Set<string>();
+  for (const goal of data.goals ?? []) {
+    if (goalIds.has(goal.id)) errors.push(`Duplicate goal id "${goal.id}".`);
+    goalIds.add(goal.id);
+  }
+
   const habitIds = new Set<string>();
   for (const habit of data.habits ?? []) {
     if (habitIds.has(habit.id)) errors.push(`Duplicate habit id "${habit.id}".`);
     habitIds.add(habit.id);
+    if (habit.goalId && !goalIds.has(habit.goalId)) {
+      warnings.push(
+        `Habit "${habit.id}" referenced a goal that is not in the file; it was imported without a goal.`,
+      );
+    }
   }
 
   const noteIds = new Set<string>();
@@ -296,6 +333,11 @@ export function validateBackup(raw: unknown): BackupValidation {
     }
     if (task.categoryId && !categoryIds.has(task.categoryId)) {
       errors.push(`Task "${task.id}" references missing category "${task.categoryId}".`);
+    }
+    if (task.goalId && !goalIds.has(task.goalId)) {
+      warnings.push(
+        `Task "${task.id}" references a goal that is not in the file; it was imported without a goal.`,
+      );
     }
     if (task.habitId && !habitIds.has(task.habitId)) {
       warnings.push(
@@ -355,6 +397,7 @@ export function validateBackup(raw: unknown): BackupValidation {
       subtasks,
       completedTasks,
       categories: data.categories.length,
+      goals: (data.goals ?? []).length,
       habits: (data.habits ?? []).length,
       notes: (data.notes ?? []).length,
       events: events.length,
@@ -394,10 +437,22 @@ export function buildBackupFile(input: {
     title: string;
     notes: string | null;
     categoryId: string | null;
+    goalId?: string | null;
     days: string;
     position: number;
     paused: boolean;
     startDate: Date;
+    createdAt: Date;
+  }>;
+  /** v6: goals. Optional so older call sites keep compiling. */
+  goals?: Array<{
+    id: string;
+    name: string;
+    color: string;
+    description?: string | null;
+    archived?: boolean;
+    weight: number;
+    position: number;
     createdAt: Date;
   }>;
   /** Optional so a call site built before notes existed still compiles. */
@@ -418,6 +473,7 @@ export function buildBackupFile(input: {
     notes: string | null;
     status: string;
     categoryId: string | null;
+    goalId?: string | null;
     parentId: string | null;
     scheduledDate: Date | null;
     dueDate: Date | null;
@@ -461,11 +517,22 @@ export function buildBackupFile(input: {
         position: category.position,
         createdAt: category.createdAt.toISOString(),
       })),
+      goals: (input.goals ?? []).map((goal) => ({
+        id: goal.id,
+        name: goal.name,
+        color: goal.color,
+        description: goal.description ?? null,
+        archived: goal.archived ?? false,
+        weight: goal.weight,
+        position: goal.position,
+        createdAt: goal.createdAt.toISOString(),
+      })),
       habits: (input.habits ?? []).map((habit) => ({
         id: habit.id,
         title: habit.title,
         notes: habit.notes,
         categoryId: habit.categoryId,
+        goalId: habit.goalId ?? null,
         days: habit.days,
         position: habit.position,
         paused: habit.paused,
@@ -478,6 +545,7 @@ export function buildBackupFile(input: {
         notes: task.notes,
         status: task.status as BackupTask["status"],
         categoryId: task.categoryId,
+        goalId: task.goalId ?? null,
         parentId: task.parentId,
         scheduledDate: dateOnly(task.scheduledDate),
         dueDate: dateOnly(task.dueDate),

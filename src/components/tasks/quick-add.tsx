@@ -3,17 +3,18 @@
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { CategorySelect } from "@/components/tasks/selects";
+import { CategorySelect, GoalSelect } from "@/components/tasks/selects";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TITLE_MAX_LENGTH } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { ActionResult, CategoryDTO, TaskDTO } from "@/types/kairos";
+import type { ActionResult, CategoryDTO, GoalDTO, TaskDTO } from "@/types/kairos";
 
 export type QuickAddValues = {
   title: string;
   scheduledDate: string | null;
   categoryId: string | null;
+  goalId: string | null;
 };
 
 /**
@@ -28,22 +29,29 @@ export type QuickAddValues = {
  */
 export function QuickAdd({
   categories,
+  goals,
   defaultCategoryId,
+  defaultGoalId,
   defaultScheduledDate,
   onSubmit,
   onCreateCategory,
+  onCreateGoal,
   className,
 }: {
   categories: readonly CategoryDTO[];
+  goals: readonly GoalDTO[];
   defaultCategoryId: string | null;
+  defaultGoalId: string | null;
   defaultScheduledDate: string | null;
   onSubmit: (values: QuickAddValues) => Promise<ActionResult<TaskDTO>>;
   onCreateCategory: (name: string) => Promise<CategoryDTO | null>;
+  onCreateGoal: (name: string) => Promise<GoalDTO | null>;
   className?: string;
 }) {
   const [title, setTitle] = useState("");
   const [scheduledDate, setScheduledDate] = useState<string | null>(defaultScheduledDate);
   const [categoryId, setCategoryId] = useState<string | null>(defaultCategoryId);
+  const [goalId, setGoalId] = useState<string | null>(defaultGoalId);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,7 +60,8 @@ export function QuickAdd({
   useEffect(() => {
     setScheduledDate(defaultScheduledDate);
     setCategoryId(defaultCategoryId);
-  }, [defaultScheduledDate, defaultCategoryId]);
+    setGoalId(defaultGoalId);
+  }, [defaultScheduledDate, defaultCategoryId, defaultGoalId]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +70,7 @@ export function QuickAdd({
 
     setSaving(true);
     setError(null);
-    const result = await onSubmit({ title: trimmed, scheduledDate, categoryId });
+    const result = await onSubmit({ title: trimmed, scheduledDate, categoryId, goalId });
     setSaving(false);
 
     if (!result.ok) {
@@ -110,6 +119,15 @@ export function QuickAdd({
           onChange={setCategoryId}
           categories={categories}
           onCreate={onCreateCategory}
+          className="h-9 max-w-44"
+        />
+
+        <GoalSelect
+          compact
+          value={goalId}
+          onChange={setGoalId}
+          goals={goals}
+          onCreate={onCreateGoal}
           className="h-9 max-w-44"
         />
 

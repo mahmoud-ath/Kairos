@@ -42,11 +42,11 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { CategorySelect, DateField } from "@/components/tasks/selects";
+import { CategorySelect, DateField, GoalSelect } from "@/components/tasks/selects";
 import { NOTES_MAX_LENGTH, TITLE_MAX_LENGTH } from "@/lib/constants";
 import { formatTimestamp } from "@/lib/dates";
 import { parseLinks } from "@/lib/linkify";
-import type { CategoryDTO, TaskDTO } from "@/types/kairos";
+import type { CategoryDTO, GoalDTO, TaskDTO } from "@/types/kairos";
 
 const TOP_LEVEL = "__top__";
 
@@ -72,20 +72,24 @@ export function TaskDetailsPanel({
   open,
   onOpenChange,
   categories,
+  goals,
   parentOptions,
   timeZone,
   focusTarget,
   onCreateCategory,
+  onCreateGoal,
   ...callbacks
 }: {
   task: TaskDTO | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: readonly CategoryDTO[];
+  goals: readonly GoalDTO[];
   parentOptions: readonly { id: string; title: string }[];
   timeZone: string;
   focusTarget: "notes" | null;
   onCreateCategory: (name: string) => Promise<CategoryDTO | null>;
+  onCreateGoal: (name: string) => Promise<GoalDTO | null>;
 } & TaskDetailsCallbacks) {
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
@@ -250,6 +254,21 @@ export function TaskDetailsPanel({
                 onCreate={onCreateCategory}
                 onChange={(categoryId) => {
                   void callbacks.onPatch(task.id, { categoryId });
+                }}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="details-goal">Goal</Label>
+              <GoalSelect
+                id="details-goal"
+                value={task.goalId}
+                goals={goals}
+                onCreate={onCreateGoal}
+                disabled={task.parentId !== null}
+                disabledHint="Subtasks inherit their parent's goal."
+                onChange={(goalId) => {
+                  void callbacks.onPatch(task.id, { goalId });
                 }}
               />
             </div>

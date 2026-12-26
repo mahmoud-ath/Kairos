@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { CategorySelect } from "@/components/tasks/selects";
+import { useAppData } from "@/components/app-data";
+import { CategorySelect, GoalSelect } from "@/components/tasks/selects";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -52,11 +53,13 @@ export function HabitDialog({
   categories: readonly CategoryDTO[];
   onCreateCategory: (name: string) => Promise<CategoryDTO | null>;
 }) {
+  const { goals } = useAppData();
   const isEdit = Boolean(habit);
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [days, setDays] = useState<number[]>([...EVERY_DAY]);
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [goalId, setGoalId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -66,6 +69,7 @@ export function HabitDialog({
     setNotes(habit?.notes ?? "");
     setDays(habit?.days ?? [...EVERY_DAY]);
     setCategoryId(habit?.categoryId ?? null);
+    setGoalId(habit?.goalId ?? null);
     setError(null);
   }, [open, habit]);
 
@@ -87,7 +91,7 @@ export function HabitDialog({
     setSaving(true);
     setError(null);
 
-    const payload = { title: title.trim(), notes, days, categoryId };
+    const payload = { title: title.trim(), notes, days, categoryId, goalId };
     const result = isEdit
       ? await updateHabitAction({ id: habit!.id, ...payload })
       : await createHabitAction(payload);
@@ -174,6 +178,18 @@ export function HabitDialog({
               onChange={setCategoryId}
               categories={categories}
               onCreate={onCreateCategory}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="habit-goal">
+              Goal <span className="font-normal text-muted-foreground">(optional)</span>
+            </Label>
+            <GoalSelect
+              id="habit-goal"
+              value={goalId}
+              onChange={setGoalId}
+              goals={goals}
             />
           </div>
 

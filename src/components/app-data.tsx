@@ -3,7 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 import type { ViewCounts } from "@/lib/views";
-import type { CategoryDTO, SettingsDTO } from "@/types/kairos";
+import type { CategoryDTO, GoalDTO, SettingsDTO } from "@/types/kairos";
 
 /**
  * Data every page needs: settings, the categories used by the quick-add and
@@ -17,6 +17,8 @@ export type AppData = {
   /** Today's date-only value in the user's configured timezone. */
   today: string;
   categories: CategoryDTO[];
+  /** Goals in display order; used by the pickers, the filter and Magic Task. */
+  goals: GoalDTO[];
   counts: ViewCounts;
   /** True when Supabase Auth is configured, i.e. there is a session to end. */
   authEnabled: boolean;

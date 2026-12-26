@@ -14,6 +14,7 @@
  */
 
 import { matchesCategory } from "@/lib/filters";
+import { candidateWeight, weightedPickIndex } from "@/lib/goals";
 import type { TaskDTO } from "@/types/kairos";
 
 /** What a drawn task is: a top-level task, or one of its subtasks. */
@@ -46,6 +47,13 @@ export type MagicCandidate = {
   title: string;
   notes: string | null;
   categoryId: string | null;
+  /** The goal this work serves (a subtask carries its parent's goal), or `null`. */
+  goalId: string | null;
+  /**
+   * How much this candidate pulls the draw — the goal's weight, or the baseline
+   * `DEFAULT_GOAL_WEIGHT` when it has no goal. See `weightedPickIndex`.
+   */
+  weight: number;
   kind: MagicKind;
   /** The parent task, for a subtask; `null` for a top-level task. */
   parentId: string | null;
@@ -57,6 +65,9 @@ export type MagicCandidate = {
   subtasksTotal: number;
 };
 
+/** Goal id → weight, for the goals that exist in the workspace. */
+export type MagicGoalWeights = Readonly<Record<string, number>>;
+
 /**
  * Every task the draw may return, given the filters.
  *
@@ -67,6 +78,7 @@ export type MagicCandidate = {
 export function magicCandidates(
   tasks: readonly TaskDTO[],
   filters: MagicFilters = DEFAULT_MAGIC_FILTERS,
+  goalWeights: MagicGoalWeights = {},
 ): MagicCandidate[] {
   const candidates: MagicCandidate[] = [];
   const wantParents = filters.type === "any" || filters.type === "parent";
@@ -77,6 +89,8 @@ export function magicCandidates(
     if (!matchesCategory(task, filters.categoryId)) continue;
 
     const open = task.status === "TODO";
+    const goalId = task.goalId ?? null;
+    const weight = candidateWeight(goalId, goalWeights);
 
     if (wantParents && open) {
       const done = task.subtasks.filter((subtask) => subtask.status === "DONE").length;
@@ -85,6 +99,8 @@ export function magicCandidates(
         title: task.title,
         notes: task.notes,
         categoryId: task.categoryId,
+        goalId,
+        weight,
         kind: "parent",
         parentId: null,
         parentTitle: null,
@@ -104,6 +120,10 @@ export function magicCandidates(
         title: subtask.title,
         notes: null,
         categoryId: task.categoryId,
+        goalId,
+        // A subtask carries its parent's goal, so it is weighted like the work
+        // it belongs to.
+        weight,
         kind: "subtask",
         parentId: task.id,
         parentTitle: task.title,
@@ -136,8 +156,11 @@ export function pickMagicCandidate(
   const pool = withoutCurrent.length > 0 ? withoutCurrent : candidates;
   if (pool.length === 0) return null;
 
-  // Clamp: an injected `random()` of exactly 1 (or a negative) must still land
-  // inside the array rather than read `undefined`.
-  const index = Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)));
-  return pool[index];
+  // Weighted: a candidate's interval is proportional to its goal's weight. With
+  // every weight at the baseline this is the plain uniform draw it used to be.
+  const index = weightedPickIndex(
+    pool.map((candidate) => candidate.weight),
+    random,
+  );
+  return pool[Math.max(0, index)];
 }

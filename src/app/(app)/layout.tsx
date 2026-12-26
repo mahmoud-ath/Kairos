@@ -5,6 +5,7 @@ import { buildViewCounts } from "@/lib/views";
 import { isAuthDisabled } from "@/server/auth";
 import { getRequestContext } from "@/server/context";
 import { ensureHabitInstances } from "@/server/services/habits";
+import { listGoals } from "@/server/services/goals";
 import { listTaskSummaries } from "@/server/services/tasks";
 import { listCategories } from "@/server/services/taxonomy";
 import type { AppData } from "@/components/app-data";
@@ -31,8 +32,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // counts or lists tasks. This is idempotent, so it is safe on every render.
   await ensureHabitInstances(ctx);
 
-  const [categories, summaries] = await Promise.all([
+  const [categories, goals, summaries] = await Promise.all([
     listCategories(userId),
+    listGoals(userId),
     listTaskSummaries(userId),
   ]);
 
@@ -40,6 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     settings,
     today,
     categories,
+    goals,
     counts: buildViewCounts(summaries, today),
     authEnabled: !isAuthDisabled(),
     email,

@@ -102,8 +102,60 @@ describe("backup validation", () => {
   });
 
   it("rejects an unsupported version", () => {
-    const result = validateBackup({ ...validBackup(), version: 6 });
+    const result = validateBackup({ ...validBackup(), version: 7 });
     expect(result.ok).toBe(false);
+  });
+
+  it("accepts a file with goals and keeps their task links", () => {
+    const backup = {
+      ...validBackup(),
+      data: {
+        ...validBackup().data,
+        goals: [{ id: "goal-1", name: "Ship it", color: "#22c55e", weight: 3 }],
+        events: [],
+        tasks: [
+          {
+            id: "task-1",
+            title: "Write the report",
+            status: "TODO",
+            categoryId: null,
+            goalId: "goal-1",
+            parentId: null,
+            position: 0,
+          },
+        ],
+      },
+    };
+    const result = validateBackup(backup);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.summary.goals).toBe(1);
+    expect(result.summary.warnings).toEqual([]);
+  });
+
+  it("warns when a task names a goal the file does not carry", () => {
+    const backup = {
+      ...validBackup(),
+      data: {
+        ...validBackup().data,
+        events: [],
+        tasks: [
+          {
+            id: "task-1",
+            title: "Write the report",
+            status: "TODO",
+            categoryId: null,
+            goalId: "missing-goal",
+            parentId: null,
+            position: 0,
+          },
+        ],
+      },
+    };
+    const result = validateBackup(backup);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.summary.warnings.some((warning) => warning.includes("goal"))).toBe(true);
   });
 
   it("treats a file without a scope as a full backup", () => {

@@ -9,6 +9,7 @@ import {
   Play,
   Plus,
   Repeat,
+  Target,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -16,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { useAppData } from "@/components/app-data";
 import { HabitDialog } from "@/components/habits/habit-dialog";
 import { HabitMonthGrid } from "@/components/habits/habit-month-grid";
 import { HabitTrend } from "@/components/habits/habit-trend";
@@ -294,7 +296,9 @@ function HabitCard({
   onTogglePaused: () => void;
   onDelete: () => void;
 }) {
+  const { goals } = useAppData();
   const category = categories.find((item) => item.id === habit.categoryId) ?? null;
+  const goal = habit.goalId ? (goals.find((item) => item.id === habit.goalId) ?? null) : null;
   // A paused habit is not tracked, so its streak and rate are not shown: they
   // would decay for a reason the user did not choose.
   const measured = !habit.paused;
@@ -337,6 +341,19 @@ function HabitCard({
               >
                 <Flame className="h-3 w-3 text-primary" aria-hidden="true" />
                 {streak} day streak
+              </span>
+            ) : null}
+            {goal ? (
+              <span
+                className="inline-flex max-w-40 shrink-0 items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground"
+                title={`Goal: ${goal.name}`}
+              >
+                <Target
+                  className="h-3 w-3 shrink-0"
+                  style={{ color: goal.color }}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{goal.name}</span>
               </span>
             ) : null}
           </div>

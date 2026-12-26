@@ -7,8 +7,10 @@ import {
   DEFAULT_FILTERS,
   hasActiveFilters,
   matchesCategory,
+  matchesGoal,
   matchesQuery,
 } from "@/lib/filters";
+import { UNASSIGNED_GOAL_ID } from "@/lib/goals";
 import type { TaskDTO } from "@/types/kairos";
 
 function task(overrides: Partial<TaskDTO> & { id: string }): TaskDTO {
@@ -17,6 +19,7 @@ function task(overrides: Partial<TaskDTO> & { id: string }): TaskDTO {
     notes: null,
     status: "TODO",
     categoryId: null,
+    goalId: null,
     parentId: null,
     scheduledDate: null,
     dueDate: null,
@@ -124,5 +127,56 @@ describe("category filter", () => {
     expect(countActiveFilters({ query: "x", categoryId: UNCATEGORIZED_ID })).toBe(2);
     expect(hasActiveFilters({ query: "", categoryId: UNCATEGORIZED_ID })).toBe(true);
     expect(hasActiveFilters(DEFAULT_FILTERS)).toBe(false);
+  });
+});
+
+describe("goal filter", () => {
+  const launch = task({ id: "launch", title: "Ship it", goalId: "goal-launch" });
+  const health = task({ id: "health", title: "Run", goalId: "goal-health" });
+  const loose = task({ id: "loose", title: "Tidy up" });
+  const list = [launch, health, loose];
+
+  it("keeps one goal only", () => {
+    expect(applyFilters(list, { query: "", categoryId: null, goalId: "goal-launch" })).toHaveLength(1);
+    expect(
+      applyFilters(list, { query: "", categoryId: null, goalId: "goal-launch" }).map((t) => t.id),
+    ).toEqual(["launch"]);
+  });
+
+  it("treats 'no goal' as a bucket of its own", () => {
+    expect(
+      applyFilters(list, { query: "", categoryId: null, goalId: UNASSIGNED_GOAL_ID }).map(
+        (t) => t.id,
+      ),
+    ).toEqual(["loose"]);
+    expect(matchesGoal(loose, UNASSIGNED_GOAL_ID)).toBe(true);
+    expect(matchesGoal(launch, UNASSIGNED_GOAL_ID)).toBe(false);
+  });
+
+  it("selects everything when no goal is chosen", () => {
+    expect(matchesGoal(launch, null)).toBe(true);
+    expect(matchesGoal(loose, null)).toBe(true);
+    expect(applyFilters(list, { query: "", categoryId: null })).toHaveLength(3);
+  });
+
+  it("combines with the text search and category", () => {
+    expect(
+      applyFilters(list, { query: "ship", categoryId: null, goalId: "goal-launch" }).map(
+        (t) => t.id,
+      ),
+    ).toEqual(["launch"]);
+    expect(
+      applyFilters(list, { query: "ship", categoryId: null, goalId: UNASSIGNED_GOAL_ID }),
+    ).toHaveLength(0);
+  });
+
+  it("counts the goal control as an active filter", () => {
+    expect(countActiveFilters({ query: "", categoryId: null, goalId: "goal-launch" })).toBe(1);
+    expect(
+      countActiveFilters({ query: "x", categoryId: null, goalId: UNASSIGNED_GOAL_ID }),
+    ).toBe(2);
+    expect(hasActiveFilters({ query: "", categoryId: null, goalId: UNASSIGNED_GOAL_ID })).toBe(
+      true,
+    );
   });
 });

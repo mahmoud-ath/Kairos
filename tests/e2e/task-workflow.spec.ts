@@ -288,7 +288,7 @@ test.describe("task workflow", () => {
     expect(body.format).toBe("kairos-backup");
     // Bumped to 5 when notes and pinned tasks joined the format; older files
     // are still accepted on import (see SUPPORTED_BACKUP_VERSIONS).
-    expect(body.version).toBe(5);
+    expect(body.version).toBe(6);
     expect(Array.isArray(body.data.tasks)).toBe(true);
     expect(body.data.settings.timezone).toBeTruthy();
     expect(body.data.tasks[0]).not.toHaveProperty("priority");

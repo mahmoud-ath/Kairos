@@ -6,7 +6,11 @@ import { scopedPrisma } from "@/server/db";
 import { ServiceError } from "@/server/errors";
 import { recordTaskEvent } from "@/server/services/events";
 import { serializeTask, TASK_INCLUDE } from "@/server/serializers";
-import { assertCategoryExists, nextSiblingPosition } from "@/server/services/tasks/shared";
+import {
+  assertCategoryExists,
+  assertGoalExists,
+  nextSiblingPosition,
+} from "@/server/services/tasks/shared";
 import type { TaskDTO } from "@/types/kairos";
 
 /**
@@ -23,6 +27,7 @@ export async function createTask(
   const prisma = scopedPrisma(userId);
   const parentId = values.parentId ?? null;
   let categoryId = values.categoryId ?? null;
+  let goalId = values.goalId ?? null;
 
   if (values.id) {
     const clash = await prisma.task.findUnique({
@@ -33,19 +38,21 @@ export async function createTask(
   }
 
   if (parentId) {
-    // Subtasks inherit their parent's category; a client-supplied category is
-    // ignored rather than trusted.
+    // Subtasks inherit their parent's category and goal; a client-supplied value
+    // is ignored rather than trusted.
     const parent = await prisma.task.findUnique({
       where: { id: parentId },
-      select: { id: true, parentId: true, categoryId: true },
+      select: { id: true, parentId: true, categoryId: true, goalId: true },
     });
     if (!parent) throw new ServiceError("Parent task not found.");
     if (parent.parentId) {
       throw new ServiceError("Subtasks cannot be nested more than one level deep.");
     }
     categoryId = parent.categoryId;
-  } else if (categoryId) {
-    await assertCategoryExists(prisma, categoryId);
+    goalId = parent.goalId;
+  } else {
+    if (categoryId) await assertCategoryExists(prisma, categoryId);
+    if (goalId) await assertGoalExists(prisma, goalId);
   }
 
   const position = await nextSiblingPosition(prisma, parentId);
@@ -57,6 +64,7 @@ export async function createTask(
       title: values.title,
       notes: values.notes ?? null,
       categoryId,
+      goalId,
       parentId,
       scheduledDate: values.scheduledDate ? dateOnlyToDate(values.scheduledDate) : null,
       dueDate: values.dueDate ? dateOnlyToDate(values.dueDate) : null,
@@ -83,6 +91,7 @@ export async function restoreTask(
     notes?: string | null;
     status?: "TODO" | "DONE";
     categoryId?: string | null;
+    goalId?: string | null;
     scheduledDate?: string | null;
     dueDate?: string | null;
     position?: number;
@@ -111,6 +120,15 @@ export async function restoreTask(
     if (!category) categoryId = null; // its category was deleted in the meantime
   }
 
+  let goalId = values.goalId ?? null;
+  if (goalId) {
+    const goal = await prisma.goal.findUnique({
+      where: { id: goalId },
+      select: { id: true },
+    });
+    if (!goal) goalId = null; // its goal was deleted in the meantime
+  }
+
   const subtasks = values.subtasks ?? [];
 
   const created = await prisma.$transaction(async (tx) => {
@@ -122,6 +140,7 @@ export async function restoreTask(
         notes: values.notes ?? null,
         status: values.status ?? "TODO",
         categoryId,
+        goalId,
         parentId: null,
         scheduledDate: values.scheduledDate ? dateOnlyToDate(values.scheduledDate) : null,
         dueDate: values.dueDate ? dateOnlyToDate(values.dueDate) : null,
@@ -141,6 +160,7 @@ export async function restoreTask(
           position: subtask.position,
           parentId: task.id,
           categoryId,
+          goalId,
           completedAt: subtask.status === "DONE" ? new Date() : null,
         },
       });

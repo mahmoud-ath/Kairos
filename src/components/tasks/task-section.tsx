@@ -8,7 +8,7 @@ import { TaskRow, type RowCallbacks } from "@/components/tasks/task-row";
 import { UNCATEGORIZED_LABEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { TaskSection } from "@/lib/views";
-import type { CategoryDTO, TaskDTO } from "@/types/kairos";
+import type { CategoryDTO, GoalDTO, TaskDTO } from "@/types/kairos";
 
 type TaskSectionViewProps = RowCallbacks & {
   section: TaskSection<TaskDTO>;
@@ -16,6 +16,7 @@ type TaskSectionViewProps = RowCallbacks & {
   selectedId: string | null;
   categories: readonly CategoryDTO[];
   categoryNames: ReadonlyMap<string, string>;
+  goals: readonly GoalDTO[];
   showCategory: boolean;
   /** Sections whose order can be changed by dragging. */
   sortable: boolean;
@@ -29,6 +30,7 @@ export function TaskSectionView({
   selectedId,
   categories,
   categoryNames,
+  goals,
   showCategory,
   sortable,
   nestTargetId,
@@ -89,6 +91,7 @@ export function TaskSectionView({
                   today={today}
                   selected={selectedId === task.id}
                   categories={categories}
+                  goals={goals}
                   categoryName={
                     showCategory
                       ? (categoryNames.get(task.categoryId ?? "") ?? UNCATEGORIZED_LABEL)

@@ -8,7 +8,11 @@ import { ServiceError } from "@/server/errors";
 import { recordTaskEvent } from "@/server/services/events";
 import { serializeTask, TASK_INCLUDE, type TaskWithRelations } from "@/server/serializers";
 import { loadTaskLinks } from "@/server/services/tasks/query";
-import { assertCategoryExists, habitCompletionMetadata } from "@/server/services/tasks/shared";
+import {
+  assertCategoryExists,
+  assertGoalExists,
+  habitCompletionMetadata,
+} from "@/server/services/tasks/shared";
 import type { TaskDTO } from "@/types/kairos";
 
 /** Changing or removing a task that already exists. */
@@ -29,6 +33,7 @@ export async function updateTask(
     const data: Prisma.TaskUncheckedUpdateInput = {};
     const changed: string[] = [];
     let categoryChangedTo: string | null | undefined;
+    let goalChangedTo: string | null | undefined;
 
     if (values.title !== undefined) {
       data.title = values.title;
@@ -74,9 +79,13 @@ export async function updateTask(
       if (newParentId) {
         const parent = await tx.task.findUnique({
           where: { id: newParentId },
-          select: { categoryId: true },
+          select: { categoryId: true, goalId: true },
         });
         newCategoryId = parent?.categoryId ?? null;
+        // A subtask serves its parent's goal, so it takes the parent's too.
+        data.goalId = parent?.goalId ?? null;
+      } else {
+        data.goalId = existing.goalId;
       }
       data.parentId = newParentId;
       data.categoryId = newCategoryId;
@@ -90,6 +99,17 @@ export async function updateTask(
       categoryChangedTo = values.categoryId;
       data.categoryId = newCategoryId;
       changed.push("categoryId");
+    }
+
+    // --- goal ------------------------------------------------------------
+    if (values.parentId === undefined && values.goalId !== undefined && values.goalId !== existing.goalId) {
+      if (isSubtask) {
+        throw new ServiceError("Subtasks inherit their parent's goal.");
+      }
+      if (values.goalId) await assertGoalExists(tx, values.goalId);
+      data.goalId = values.goalId;
+      goalChangedTo = values.goalId;
+      changed.push("goalId");
     }
 
     if (values.status !== undefined && values.status !== existing.status) {
@@ -130,12 +150,17 @@ export async function updateTask(
       include: TASK_INCLUDE,
     });
 
-    // Subtasks always follow their parent's category.
-    if (categoryChangedTo !== undefined && updated.subtasks.length > 0) {
-      await tx.task.updateMany({
-        where: { parentId: values.id },
-        data: { categoryId: categoryChangedTo },
-      });
+    // Subtasks always follow their parent's category and goal.
+    if (updated.subtasks.length > 0) {
+      const subtaskData: Prisma.TaskUncheckedUpdateManyInput = {};
+      if (categoryChangedTo !== undefined) subtaskData.categoryId = categoryChangedTo;
+      if (goalChangedTo !== undefined) subtaskData.goalId = goalChangedTo;
+      if (Object.keys(subtaskData).length > 0) {
+        await tx.task.updateMany({
+          where: { parentId: values.id },
+          data: subtaskData,
+        });
+      }
     }
 
     const statusChanged = values.status !== undefined && values.status !== existing.status;

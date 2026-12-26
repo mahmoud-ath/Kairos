@@ -26,6 +26,11 @@ import {
   NOTES_MAX_LENGTH,
   TITLE_MAX_LENGTH,
 } from "@/lib/constants";
+import {
+  GOAL_DESCRIPTION_MAX_LENGTH,
+  GOAL_WEIGHT_MAX,
+  GOAL_WEIGHT_MIN,
+} from "@/lib/goals";
 import { isEmptyNoteContent, sanitizeNoteHtml } from "@/lib/note-format";
 import { addNoteLabels, isNoteColor, normalizeNoteLabel } from "@/lib/notes";
 import { DATE_ONLY_PATTERN, isValidDateOnly, isValidTimeZone } from "@/lib/dates";
@@ -41,6 +46,8 @@ export const taskStatusSchema = z.enum(["TODO", "DONE"]);
 export const themeSchema = z.enum(["light", "dark", "system"]);
 // Mirrors the `FontScale` union; the percentages live in FONT_SCALES.
 export const fontScaleSchema = z.enum(["compact", "default", "large", "larger"]);
+// Mirrors the `NavMode` union: the full sidebar, or the icon-only rail.
+export const navModeSchema = z.enum(["expanded", "rail"]);
 
 export const idSchema = z
   .string()
@@ -174,6 +181,7 @@ export const createTaskInputSchema = z.object({
   title: titleSchema,
   notes: notesSchema.optional(),
   categoryId: optionalIdSchema.optional(),
+  goalId: optionalIdSchema.optional(),
   parentId: optionalIdSchema.optional(),
   scheduledDate: optionalDateOnlySchema.optional(),
   dueDate: optionalDateOnlySchema.optional(),
@@ -188,6 +196,7 @@ export const updateTaskInputSchema = z
     title: titleSchema.optional(),
     notes: notesSchema.optional(),
     categoryId: optionalIdSchema.optional(),
+    goalId: optionalIdSchema.optional(),
     parentId: optionalIdSchema.optional(),
     scheduledDate: optionalDateOnlySchema.optional(),
     dueDate: optionalDateOnlySchema.optional(),
@@ -212,6 +221,7 @@ export const restoreTaskSchema = z.object({
   notes: notesSchema.optional(),
   status: taskStatusSchema.optional(),
   categoryId: optionalIdSchema.optional(),
+  goalId: optionalIdSchema.optional(),
   scheduledDate: optionalDateOnlySchema.optional(),
   dueDate: optionalDateOnlySchema.optional(),
   position: z.number().int().optional(),
@@ -278,6 +288,51 @@ export const updateCategorySchema = z.object({
 });
 
 /* -------------------------------------------------------------------------- */
+/* Goals                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** The weight a goal gives its tasks in the Magic Task draw. */
+export const goalWeightSchema = z
+  .number({ invalid_type_error: "Pick a weight." })
+  .int("Pick a whole number.")
+  .min(GOAL_WEIGHT_MIN, `Pick a weight between ${GOAL_WEIGHT_MIN} and ${GOAL_WEIGHT_MAX}.`)
+  .max(GOAL_WEIGHT_MAX, `Pick a weight between ${GOAL_WEIGHT_MIN} and ${GOAL_WEIGHT_MAX}.`);
+
+/** `""` / `null` / `undefined` all mean "no why note". */
+export const goalDescriptionSchema = z
+  .union([
+    z
+      .string()
+      .trim()
+      .max(
+        GOAL_DESCRIPTION_MAX_LENGTH,
+        `Goal notes are limited to ${GOAL_DESCRIPTION_MAX_LENGTH} characters.`,
+      ),
+    z.null(),
+    z.undefined(),
+  ])
+  .transform((value) => (value && value.length > 0 ? value : null));
+
+export const createGoalSchema = z.object({
+  name: nameSchema,
+  color: colorSchema.optional(),
+  description: goalDescriptionSchema.optional(),
+  weight: goalWeightSchema.optional(),
+});
+
+export const updateGoalSchema = z
+  .object({
+    id: idSchema,
+    name: nameSchema.optional(),
+    color: colorSchema.optional(),
+    description: goalDescriptionSchema.optional(),
+    archived: z.boolean().optional(),
+    weight: goalWeightSchema.optional(),
+    position: positionSchema.optional(),
+  })
+  .refine((value) => Object.keys(value).length > 1, "Nothing to update.");
+
+/* -------------------------------------------------------------------------- */
 /* Settings                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -304,6 +359,7 @@ export const updateSettingsSchema = z.object({
     .optional(),
   weekStartsOn: z.number().int().min(0).max(6).optional(),
   fontScale: fontScaleSchema.optional(),
+  navMode: navModeSchema.optional(),
   reminderHour: reminderHourSchema.optional(),
   // The header's task export/import tools. A plain on/off preference.
   dataToolsEnabled: z.boolean().optional(),
@@ -341,6 +397,7 @@ export const createHabitSchema = z.object({
   title: habitTitleSchema,
   notes: notesSchema.optional(),
   categoryId: optionalIdSchema.optional(),
+  goalId: optionalIdSchema.optional(),
   days: habitDaysSchema.optional(),
 });
 
@@ -352,6 +409,7 @@ export const updateHabitSchema = z
     title: habitTitleSchema.optional(),
     notes: notesSchema.optional(),
     categoryId: optionalIdSchema.optional(),
+    goalId: optionalIdSchema.optional(),
     days: habitDaysSchema.optional(),
     paused: z.boolean().optional(),
   })

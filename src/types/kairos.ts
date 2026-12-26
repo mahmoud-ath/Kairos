@@ -13,6 +13,9 @@ export type ThemePreference = "light" | "dark" | "system";
 /** Root font-size scale for the whole app (see FONT_SCALES in lib/constants). */
 export type FontScale = "compact" | "default" | "large" | "larger";
 
+/** How the workspace sidebar is presented on wide screens. */
+export type NavMode = "expanded" | "rail";
+
 /** Colour id for a standalone note (the palette lives in `lib/notes.ts`). */
 export type NoteColor =
   | "default"
@@ -55,6 +58,11 @@ export type TaskDTO = {
   status: TaskStatus;
   /** Tasks have at most one category; subtasks inherit their parent's. */
   categoryId: string | null;
+  /**
+   * The goal this task serves, or `null`. Subtasks inherit their parent's goal
+   * (the DTO carries the parent's value so the row and filters agree).
+   */
+  goalId: string | null;
   parentId: string | null;
   scheduledDate: string | null;
   dueDate: string | null;
@@ -89,6 +97,54 @@ export type CategoryDTO = {
   openTaskCount: number;
 };
 
+/**
+ * A goal: the outcome a set of tasks serves.
+ *
+ * `weight` (1–10) biases the Magic Task draw — a task in a goal of weight 3 is
+ * three times as likely to be drawn as one with the baseline weight of 1. Tasks
+ * without a goal get the baseline, so a goal only ever makes its work more
+ * likely, never invisible.
+ */
+export type GoalDTO = {
+  id: string;
+  name: string;
+  /** URL-safe, unique form of `name`; the detail page lives at `/goals/<slug>`. */
+  slug: string;
+  color: string;
+  /** The goal's "why": a short note on what this outcome is for. */
+  description: string | null;
+  /** Put away without deleting. Archived goals are hidden from the active list. */
+  archived: boolean;
+  weight: number;
+  position: number;
+  /** Unfinished top-level tasks in this goal. */
+  openTaskCount: number;
+  /** Every top-level task in this goal, finished or not. */
+  taskCount: number;
+  createdAt: string;
+};
+
+/** A task that could still be attached to a goal from its detail drawer. */
+export type GoalCandidateDTO = {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  categoryId: string | null;
+  goalId: string | null;
+  scheduledDate: string | null;
+};
+
+/** Everything the goal detail drawer shows for one goal. */
+export type GoalDetailDTO = {
+  goal: GoalDTO;
+  /** Top-level, non-habit tasks currently linked to this goal. */
+  tasks: TaskDTO[];
+  /** Every habit, linked or not, so the drawer can link and unlink them. */
+  habits: HabitDTO[];
+  /** Open tasks not in this goal, offered under "Attach existing task". */
+  candidates: GoalCandidateDTO[];
+};
+
 export type SettingsDTO = {
   theme: ThemePreference;
   timezone: string;
@@ -99,6 +155,8 @@ export type SettingsDTO = {
   avatarId: string;
   /** Root font-size scale for the whole interface. */
   fontScale: FontScale;
+  /** Expanded sidebar list, or the icon-only rail. */
+  navMode: NavMode;
   /** Hour of the day (0-23, in this account's timezone) for the daily reminder. */
   reminderHour: number;
   /**
@@ -143,14 +201,18 @@ export type TaskSummary = {
 };
 
 /**
- * What narrows a task list: a text search, and — in All Tasks — one category.
+ * What narrows a task list: a text search, a category and a goal.
  *
  * `categoryId` is a real category id, `UNCATEGORIZED_ID` (the bucket for tasks
  * with no category, see `lib/categories.ts`), or `null` for "no category filter".
+ * `goalId` follows the same convention with `UNASSIGNED_GOAL_ID` (see
+ * `lib/goals.ts`).
  */
 export type TaskFilters = {
   query: string;
   categoryId: string | null;
+  /** Optional so a caller that does not offer the goal control can omit it. */
+  goalId?: string | null;
 };
 
 /**
@@ -164,6 +226,8 @@ export type HabitDTO = {
   title: string;
   notes: string | null;
   categoryId: string | null;
+  /** The long-term goal this habit contributes to, if any. */
+  goalId: string | null;
   /** Weekday numbers the habit is due on (0 = Sunday … 6 = Saturday). */
   days: number[];
   position: number;

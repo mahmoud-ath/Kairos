@@ -57,9 +57,11 @@ export async function moveTask(
       if (values.parentId) {
         const parent = await tx.task.findUnique({
           where: { id: values.parentId },
-          select: { categoryId: true },
+          select: { categoryId: true, goalId: true },
         });
         data.categoryId = parent?.categoryId ?? null;
+        // A subtask serves its parent's goal, exactly like its category.
+        data.goalId = parent?.goalId ?? null;
       }
     }
 

@@ -15,6 +15,7 @@ function task(overrides: Partial<TaskDTO> & { id: string }): TaskDTO {
     notes: null,
     status: "TODO",
     categoryId: null,
+    goalId: null,
     parentId: null,
     scheduledDate: null,
     dueDate: null,
@@ -117,6 +118,66 @@ describe("magic candidates", () => {
   it("combines the category and type filters", () => {
     expect(ids({ categoryId: work, type: "subtask" })).toEqual(["outline"]);
     expect(ids({ categoryId: home, type: "subtask" })).toEqual([]);
+  });
+});
+
+describe("goal weighting", () => {
+  const goalWork = "goal-work";
+  const goalHome = "goal-home";
+  const planned = task({ id: "planned", goalId: goalWork, subtasks: [] });
+  const withSubtask = task({
+    id: "parent",
+    goalId: goalWork,
+    subtasks: [
+      { id: "child", title: "Child", status: "TODO", position: 0, completedAt: null },
+    ],
+  });
+  const light = task({ id: "light", goalId: goalHome });
+  const noGoal = task({ id: "no-goal" });
+  const pool = [planned, withSubtask, light, noGoal];
+  const weights = { [goalWork]: 3, [goalHome]: 1 };
+
+  it("carries the goal and its weight on each candidate", () => {
+    const candidates = magicCandidates(pool, DEFAULT_MAGIC_FILTERS, weights);
+    expect(candidates.find((c) => c.id === "planned")).toMatchObject({
+      goalId: goalWork,
+      weight: 3,
+    });
+    expect(candidates.find((c) => c.id === "no-goal")).toMatchObject({
+      goalId: null,
+      weight: 1,
+    });
+  });
+
+  it("gives a subtask its parent's goal weight", () => {
+    const child = magicCandidates(pool, DEFAULT_MAGIC_FILTERS, weights).find(
+      (c) => c.id === "child",
+    );
+    expect(child).toMatchObject({ goalId: goalWork, weight: 3 });
+  });
+
+  it("falls back to the baseline when the goal map has no entry", () => {
+    const candidates = magicCandidates(pool, DEFAULT_MAGIC_FILTERS, {});
+    expect(candidates.every((c) => c.weight === 1)).toBe(true);
+  });
+
+  it("draws heavier goals more often across the unit interval", () => {
+    const candidates = magicCandidates(pool, DEFAULT_MAGIC_FILTERS, weights);
+    // Total weight: 3 (planned) + 3 (parent) + 3 (child) + 1 (light) + 1 (no-goal) = 11.
+    // The first candidate owns [0, 3/11 ≈ 0.273) and the second [0.273, 0.545).
+    expect(pickMagicCandidate(candidates, { random: () => 0 })?.id).toBe("planned");
+    expect(pickMagicCandidate(candidates, { random: () => 0.26 })?.id).toBe("planned");
+    expect(pickMagicCandidate(candidates, { random: () => 0.3 })?.id).toBe("parent");
+    // The unweighted tail still lands on the light candidates.
+    expect(pickMagicCandidate(candidates, { random: () => 0.86 })?.weight).toBe(1);
+  });
+
+  it("keeps the excludeId pool weighted", () => {
+    const candidates = magicCandidates(pool, DEFAULT_MAGIC_FILTERS, weights);
+    // Removing the first candidate leaves parent(3) first.
+    expect(pickMagicCandidate(candidates, { random: () => 0, excludeId: "planned" })?.id).toBe(
+      "parent",
+    );
   });
 });
 

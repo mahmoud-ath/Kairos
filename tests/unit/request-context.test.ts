@@ -14,6 +14,7 @@ const SETTINGS: SettingsRecord = {
   nickname: "Mahmoud",
   avatarId: "spark",
   fontScale: "default",
+  navMode: "expanded",
   reminderHour: 21,
   dataToolsEnabled: false,
 };

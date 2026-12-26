@@ -4,7 +4,7 @@ import { cache } from "react";
 
 import { DEFAULT_TIMEZONE } from "@/lib/constants";
 import { isValidTimeZone } from "@/lib/dates";
-import type { FontScale, SettingsRecord, ThemePreference } from "@/types/kairos";
+import type { FontScale, NavMode, SettingsRecord, ThemePreference } from "@/types/kairos";
 import { prisma, type Prisma } from "@/server/db";
 
 // Settings are keyed by their owner; there is no fixed singleton id any more.
@@ -60,6 +60,7 @@ export const getSettingsRecord = cache(async (userId: string): Promise<SettingsR
     nickname: settings.nickname ?? null,
     avatarId: settings.avatarId,
     fontScale: settings.fontScale as FontScale,
+    navMode: (settings.navMode === "rail" ? "rail" : "expanded") as NavMode,
     reminderHour: settings.reminderHour,
     dataToolsEnabled: settings.dataToolsEnabled,
   };
@@ -74,6 +75,7 @@ export async function updateSettings(
     nickname?: string | null;
     avatarId?: string;
     fontScale?: FontScale;
+    navMode?: NavMode;
     reminderHour?: number;
     dataToolsEnabled?: boolean;
   },
@@ -86,6 +88,7 @@ export async function updateSettings(
   if (values.nickname !== undefined) data.nickname = values.nickname;
   if (values.avatarId !== undefined) data.avatarId = values.avatarId;
   if (values.fontScale !== undefined) data.fontScale = values.fontScale;
+  if (values.navMode !== undefined) data.navMode = values.navMode;
   if (values.reminderHour !== undefined) data.reminderHour = values.reminderHour;
   if (values.dataToolsEnabled !== undefined) data.dataToolsEnabled = values.dataToolsEnabled;
 

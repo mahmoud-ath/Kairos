@@ -71,24 +71,37 @@ const withoutCurrent =
 const pool = withoutCurrent.length > 0 ? withoutCurrent : candidates;
 if (pool.length === 0) return null;
 
-const index = Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)));
-return pool[index];
+const index = weightedPickIndex(pool.map((candidate) => candidate.weight), random);
+return pool[Math.max(0, index)];
 ```
 
-Read it as: *remove the task already on screen (if asked to), pick an index, return
-that candidate.*
+Read it as: *remove the task already on screen (if asked to), pick an index by
+weight, return that candidate.*
+
+### Goal weights
+
+Every candidate carries a `weight` — the **goal's** weight when the task belongs
+to a goal (`Task.goalId`; a subtask inherits its parent's), or the baseline of
+`1` when it has none. `weightedPickIndex` (in `lib/goals.ts`) gives each
+candidate an interval proportional to its weight, so a task in a goal of weight
+3 is three times as likely to be drawn as one of weight 1. Weight 1 (or no goal)
+behaves exactly like the uniform draw above — and since the minimum is 1, a goal
+can only ever make its work *more* likely, never invisible. **Weights are edited
+right on `/magic`** — the goal weights panel under the card (`updateGoalWeightAction`,
+local state so the next draw uses the new value at once); goals themselves are
+created and named on `/goals`. The weights reach the draw through the same goal
+list the shell already loads (`goalWeightMap()`).
 
 - **`random()` is a parameter, not a global.** It defaults to `Math.random`, and
   the tests pass `() => 0`, `() => 1` or a stepped function to pin the result. This
   is the only reason the draw is testable at all — a function that reads
   `Math.random` directly can only be asserted on statistically.
-- **`Math.floor(random() * n)`** maps `[0, 1)` onto the integers `0 … n-1`, one to
-  one. Since `Math.random` is uniform over `[0, 1)`, each candidate has exactly
-  `1/n` chance. No sorting, no shuffling a copy, no `sort(() => Math.random() - 0.5)`
-  (that one is *not* uniform, and is a classic bug).
-- **`Math.min(n - 1, …)` / `Math.max(0, …)`** clamp the index. `Math.random()` never
-  returns `1`, but an injected source can — and `Math.floor(1 * 4) === 4` would read
-  past the end of a 4-element array.
+- **`weightedPickIndex(weights, random)`** maps `[0, 1)` onto the weighted
+  intervals: with every weight at 1 it is the plain uniform `Math.floor(random()
+  * n)` draw (each candidate gets `1/n`); with weights it is
+  `weight / totalWeight`. No sorting, no shuffling a copy, no
+  `sort(() => Math.random() - 0.5)` (that one is *not* uniform, and is a classic
+  bug). An injected `random()` of `1` still clamps to the last candidate.
 - **`excludeId`** is "pick another": the task you are looking at is removed first,
   so the button visibly does something. If that leaves nothing (it was the only
   candidate), the pool falls back to the full list and you see the same task again
@@ -139,6 +152,7 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | First paint | server, `page.tsx` | `pickMagicCandidate(magicCandidates(tasks, DEFAULT_MAGIC_FILTERS))` | no — a fresh page load is an independent draw, so a reload may show the same task again |
 | Change category / type | browser | rebuild the pool with the new filters, then draw | yes |
+| Change a goal's weight (panel on `/magic`) | browser | local weight state updates the pool, then the server saves it | — |
 | "Pick another" | browser | draw from the current pool | yes |
 | After "Mark complete" | browser | draw from the pool minus the finished task (and its subtasks, if it was a parent) | yes |
 
@@ -176,11 +190,13 @@ purpose:
 - **The "N open tasks" label counts candidates, not tasks.** A task with three
   open subtasks contributes **four** candidates. So the number can be higher than
   the sidebar's *All Tasks* counter, which counts top-level tasks only.
-- **Each *candidate* is equally likely, not each task.** In the `any` type mode a
-  task with four subtasks gets five chances in total while a childless task gets
-  one. That is a defensible reading of "pick something to work on" — subtasks are
-  work too — but if you want tasks to be weighted equally, choose the *Parent
-  tasks* filter, which removes the imbalance entirely.
+- **Each *candidate* is weighted, not each task.** In the `any` type mode a task
+  with four subtasks contributes five weighted candidates while a childless task
+  contributes one. That is a defensible reading of "pick something to work on" —
+  subtasks are work too — but if you want one entry per task, choose the *Parent
+  tasks* filter, which removes the imbalance entirely. Goal weights multiply on
+  top of this: a goal of weight 3 makes every candidate in it three times as
+  likely.
 
 One more, temporary: a task finished from the card is held in a local
 `finishedIds` array until `router.refresh()` lands. Without it, the row is still

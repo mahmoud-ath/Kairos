@@ -56,6 +56,7 @@ type HabitRow = {
   title: string;
   notes: string | null;
   categoryId: string | null;
+  goalId: string | null;
   days: string;
   position: number;
   paused: boolean;
@@ -68,6 +69,7 @@ function serializeHabit(habit: HabitRow): HabitDTO {
     title: habit.title,
     notes: habit.notes,
     categoryId: habit.categoryId,
+    goalId: habit.goalId,
     days: parseHabitDays(habit.days),
     position: habit.position,
     paused: habit.paused,
@@ -100,6 +102,14 @@ async function assertCategoryExists(db: ScopedTx, categoryId: string): Promise<v
   if (!category) throw new ServiceError("That category no longer exists.");
 }
 
+async function assertGoalExists(db: ScopedTx, goalId: string): Promise<void> {
+  const goal = await db.goal.findUnique({
+    where: { id: goalId },
+    select: { id: true },
+  });
+  if (!goal) throw new ServiceError("That goal no longer exists.");
+}
+
 /* -------------------------------------------------------------------------- */
 /* Writes                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -111,6 +121,7 @@ export async function createHabit(
   const { userId, today } = ctx;
   const prisma = scopedPrisma(userId);
   if (values.categoryId) await assertCategoryExists(prisma, values.categoryId);
+  if (values.goalId) await assertGoalExists(prisma, values.goalId);
 
   const last = await prisma.habit.findFirst({
     orderBy: { position: "desc" },
@@ -123,6 +134,7 @@ export async function createHabit(
       title: values.title,
       notes: values.notes ?? null,
       categoryId: values.categoryId ?? null,
+      goalId: values.goalId ?? null,
       days: formatHabitDays(values.days ?? EVERY_DAY),
       position: last ? last.position + 1 : 0,
       // A habit never counts days before it was created.
@@ -153,6 +165,7 @@ export async function updateHabit(
     if (!existing) throw new ServiceError("Habit not found.");
 
     if (values.categoryId) await assertCategoryExists(tx, values.categoryId);
+    if (values.goalId) await assertGoalExists(tx, values.goalId);
 
     const data: Prisma.HabitUpdateInput = {};
     const taskData: Prisma.TaskUncheckedUpdateManyInput = {};
@@ -170,6 +183,11 @@ export async function updateHabit(
         ? { connect: { id: values.categoryId } }
         : { disconnect: true };
       taskData.categoryId = values.categoryId;
+    }
+    if (values.goalId !== undefined) {
+      data.goal = values.goalId
+        ? { connect: { id: values.goalId } }
+        : { disconnect: true };
     }
     if (values.days !== undefined) data.days = formatHabitDays(values.days);
     if (values.paused !== undefined) data.paused = values.paused;
