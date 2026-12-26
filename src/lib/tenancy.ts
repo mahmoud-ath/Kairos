@@ -17,6 +17,7 @@
 export const TENANT_MODEL_NAMES = [
   "Task",
   "Category",
+  "Goal",
   "TaskEvent",
   "Settings",
   "Habit",

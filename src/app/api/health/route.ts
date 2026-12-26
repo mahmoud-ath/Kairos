@@ -21,6 +21,7 @@ const SETTINGS_SCHEMA_PROBE = {
   nickname: true,
   avatarId: true,
   fontScale: true,
+  navMode: true,
   // Added after the incident where `getSettingsRecord()` selected a column that
   // had never been migrated; the probe has to cover every column the app reads.
   reminderHour: true,
@@ -38,8 +39,8 @@ const SETTINGS_SCHEMA_PROBE = {
 const HABIT_SCHEMA_PROBE = {
   // `pinned` joined the list with the Notes round: `listTasks` selects every
   // column, so a missing pin column breaks every task page like a habit one.
-  task: { id: true, habitId: true, habitDate: true, pinned: true },
-  habit: { id: true, days: true, startDate: true, paused: true },
+  task: { id: true, habitId: true, habitDate: true, pinned: true, goalId: true },
+  habit: { id: true, days: true, startDate: true, paused: true, goalId: true },
 } as const;
 
 /** Liveness/readiness probe used by Docker and Compose. */
@@ -66,6 +67,19 @@ export async function GET() {
         pinned: true,
         position: true,
         labels: true,
+      },
+    });
+    // The Goals table and `Task.goalId`: every task read selects every column, so
+    // a missing goal column breaks every task page like a habit one did.
+    await prisma.goal.findFirst({
+      select: {
+        id: true,
+        name: true,
+        color: true,
+        description: true,
+        archived: true,
+        weight: true,
+        position: true,
       },
     });
     return NextResponse.json({ ok: true, database: "ok" });

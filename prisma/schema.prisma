@@ -32,6 +32,10 @@ model Task {
   notes         String?
   status        String    @default("TODO") // TODO | DONE
   categoryId    String?
+  // The goal this task serves. Optional: a task without one is drawn by Magic
+  // Task with the baseline weight (see `lib/goals.ts`). Subtasks inherit their
+  // parent's goal, exactly like their category.
+  goalId        String?
   parentId      String?
   scheduledDate DateTime?
   dueDate       DateTime?
@@ -52,6 +56,7 @@ model Task {
   habitDate     DateTime?
 
   category Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  goal     Goal?       @relation(fields: [goalId], references: [id], onDelete: SetNull)
   parent   Task?       @relation("TaskToSubtasks", fields: [parentId], references: [id], onDelete: Cascade)
   subtasks Task[]      @relation("TaskToSubtasks")
   events   TaskEvent[]
@@ -61,11 +66,43 @@ model Task {
   @@unique([habitId, habitDate])
   @@index([userId, parentId, position])
   @@index([userId, categoryId, parentId])
+  @@index([userId, goalId])
   @@index([userId, status])
   @@index([userId, scheduledDate])
   @@index([userId, dueDate])
   @@index([userId, completedAt])
   @@index([userId, habitId, habitDate])
+}
+
+/// A goal is what a task is *for* — the outcome a set of tasks serves.
+///
+/// Tasks may point at one goal (subtasks inherit their parent's). The goal's
+/// `weight` biases the Magic Task draw: a task in a goal of weight 3 is three
+/// times as likely to be drawn as one with weight 1. Weight 1 is the baseline
+/// every task without a goal gets, so a goal only ever makes its work *more*
+/// likely, never invisible.
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  color       String   @default("#22c55e")
+  /// The goal's "why": a short note on what this outcome is for.
+  description String?
+  /// Put away without deleting: archived goals stay out of the active list and
+  /// stop counting toward the active summary.
+  archived    Boolean  @default(false)
+  /// How strongly this goal pulls the Magic Task draw (1–10; see `lib/goals.ts`).
+  weight      Int      @default(1)
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks  Task[]
+  habits Habit[]
+
+  // Names are unique per user, not globally: two people may both have "Fitness".
+  @@unique([userId, name])
+  @@index([userId, position])
 }
 
 /// A habit is the *recipe* for a repeating task; each day it is due, a Task is
@@ -77,6 +114,9 @@ model Habit {
   title      String
   notes      String?
   categoryId String?
+  // The long-term goal this habit contributes to, if any. Linking a habit is
+  // optional and never changes how its daily instance is generated.
+  goalId     String?
   // Weekday numbers the habit is due on (0 = Sunday … 6 = Saturday), comma
   // separated. The default is every day. Stored as a string so the rule stays a
   // plain application concern (see `src/lib/habits.ts`).
@@ -92,10 +132,12 @@ model Habit {
   updatedAt  DateTime @updatedAt
 
   category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  goal     Goal?     @relation(fields: [goalId], references: [id], onDelete: SetNull)
   tasks    Task[]
 
   @@index([userId, position])
   @@index([userId, paused])
+  @@index([userId, goalId])
 }
 
 /// A free-form note (title, text, colour, pin), like a sticky note on a board.
@@ -170,6 +212,9 @@ model Settings {
   // Root font size, applied to <html>. Every Tailwind size is in rem, so this
   // scales the whole interface together (see FONT_SCALES in lib/constants).
   fontScale    String   @default("default") // compact | default | large | larger
+  // How the workspace sidebar is shown on wide screens: the full list, or an
+  // icon-only rail that leaves the width to the task list (Settings → Layout).
+  navMode      String   @default("expanded") // expanded | rail
   // Hour of the day (0-23 **in this account's own timezone**) the daily reminder
   // is sent at. One shared job serves everybody, so the hour is matched per
   // account rather than by running a job per account — see §20 of the docs.
